@@ -66,8 +66,8 @@
   .nav-btn {
     display: table-cell;
     text-align: center;
-    padding: 13px 2px;
-    font-size: 13px;
+    padding: 12px 2px;
+    font-size: 12px;
     font-weight: bold;
     color: #212529;
     border-bottom: 3px solid transparent;
@@ -119,6 +119,29 @@
     padding-right: 0;
     padding-left: 6px;
   }
+  .days-grid {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    margin-bottom: 10px;
+  }
+  .day-pill {
+    display: table-cell;
+    text-align: center;
+    padding: 9px 2px;
+    font-size: 13px;
+    font-weight: bold;
+    background-color: #ffffff;
+    color: #000000;
+    border: 1.5px solid #6c757d;
+    cursor: pointer;
+    user-select: none;
+  }
+  .day-pill.selected {
+    background-color: #2b8a3e;
+    color: #ffffff;
+    border-color: #1e6b2d;
+  }
   .timer-box {
     background-color: #f8f9fa;
     border: 1px solid #adb5bd;
@@ -145,6 +168,10 @@
     border-radius: 6px;
     cursor: pointer;
     font-family: inherit;
+    margin-bottom: 8px;
+  }
+  .btn:last-child {
+    margin-bottom: 0;
   }
   .btn-primary {
     background-color: #2b8a3e;
@@ -167,6 +194,7 @@
     padding: 6px 10px;
     font-size: 13px;
     width: auto;
+    margin-bottom: 0;
   }
   .btn-row {
     display: table;
@@ -217,6 +245,10 @@
   .item-card.presentation {
     border-left-color: #d97706;
   }
+  .item-card.cal-done {
+    background-color: #f8f9fa;
+    opacity: 0.78;
+  }
   .item-top {
     display: table;
     width: 100%;
@@ -239,7 +271,7 @@
     font-size: 13px;
     font-weight: bold;
     color: #1864ab;
-    margin-bottom: 6px;
+    margin-bottom: 4px;
   }
   .item-body {
     font-size: 15px;
@@ -253,6 +285,30 @@
   .item-btns button {
     margin-left: 6px;
     margin-top: 4px;
+  }
+  .tag-pill {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-right: 4px;
+    margin-bottom: 6px;
+  }
+  .tag-service {
+    background-color: #ebfbee;
+    color: #1e6b2d;
+    border: 1px solid #2b8a3e;
+  }
+  .tag-repeat {
+    background-color: #e7f5ff;
+    color: #1864ab;
+    border: 1px solid #74c0fc;
+  }
+  .tag-done {
+    background-color: #e9ecef;
+    color: #000000;
+    border: 1px solid #6c757d;
   }
   .pdf-tag {
     display: inline-block;
@@ -272,9 +328,16 @@
     font-size: 13px;
     color: #000000;
     white-space: pre-wrap;
+    word-break: break-all;
     border-radius: 6px;
     margin-top: 10px;
     display: none;
+  }
+  .helper-hint {
+    font-size: 13px;
+    font-weight: bold;
+    color: #1e6b2d;
+    margin-top: 8px;
   }
 
   /* Finestra PDF mobile apribile e chiudibile */
@@ -374,16 +437,78 @@
 </div>
 
 <div class="nav-bar">
-  <div class="nav-btn active" onclick="switchTab('studi', this)">Studi</div>
+  <div class="nav-btn active" onclick="switchTab('calendario', this)">Calendario</div>
+  <div class="nav-btn" onclick="switchTab('studi', this)">Studi</div>
   <div class="nav-btn" onclick="switchTab('tempo', this)">Tempo</div>
-  <div class="nav-btn" onclick="switchTab('scritture', this)">Scritture &amp; PDF</div>
+  <div class="nav-btn" onclick="switchTab('scritture', this)">Scritture/PDF</div>
   <div class="nav-btn" onclick="switchTab('backup', this)">Backup</div>
 </div>
 
 <div class="container">
 
-  <!-- SCHEDA 1: STUDI BIBLICI -->
-  <div id="tab-studi" class="tab-panel active">
+  <!-- SCHEDA 1: CALENDARIO SERVIZIO -->
+  <div id="tab-calendario" class="tab-panel active">
+    <div class="card">
+      <div class="card-title">Nuovo appuntamento di servizio</div>
+
+      <div class="row-2col">
+        <div class="col-half">
+          <label for="calDate">Data</label>
+          <input type="date" id="calDate">
+        </div>
+        <div class="col-half">
+          <label for="calTime">Orario</label>
+          <input type="time" id="calTime" value="09:00">
+        </div>
+      </div>
+
+      <label for="calWithWho">Con chi</label>
+      <input type="text" id="calWithWho" placeholder="Nome compagno/a di servizio...">
+
+      <label for="calServiceKind">Genere di servizio</label>
+      <select id="calServiceKind">
+        <option value="Trolley">Trolley</option>
+        <option value="Treffpunkt di gruppo">Treffpunkt di gruppo</option>
+        <option value="Treffpunkt generale">Treffpunkt generale</option>
+        <option value="Territori lontani">Territori lontani</option>
+        <option value="Zoom">Zoom</option>
+      </select>
+
+      <label for="calRepeat">Ripeti appuntamento</label>
+      <select id="calRepeat" onchange="updateCalRepeatDaysVisibility()">
+        <option value="none">Nessuna</option>
+        <option value="daily">Ogni giorno</option>
+        <option value="weekly">Ogni settimana</option>
+        <option value="monthly">Ogni mese</option>
+      </select>
+
+      <div id="calWeeklyDaysBox" style="display:none;">
+        <label>Quali giorni della settimana</label>
+        <div class="days-grid" id="calDaysGrid">
+          <div class="day-pill selected" data-day="1" onclick="toggleDayPill(this)">Lun</div>
+          <div class="day-pill" data-day="2" onclick="toggleDayPill(this)">Mar</div>
+          <div class="day-pill" data-day="3" onclick="toggleDayPill(this)">Mer</div>
+          <div class="day-pill" data-day="4" onclick="toggleDayPill(this)">Gio</div>
+          <div class="day-pill" data-day="5" onclick="toggleDayPill(this)">Ven</div>
+          <div class="day-pill" data-day="6" onclick="toggleDayPill(this)">Sab</div>
+          <div class="day-pill" data-day="0" onclick="toggleDayPill(this)">Dom</div>
+        </div>
+      </div>
+
+      <label for="calNote">Nota</label>
+      <textarea id="calNote" rows="2" placeholder="Luogo, dettagli o note sull'appuntamento..."></textarea>
+
+      <button type="button" class="btn btn-primary" onclick="addCalendarEvent()">+ Aggiungi appuntamento</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Appuntamenti di servizio in calendario</div>
+      <div id="calendarList"></div>
+    </div>
+  </div>
+
+  <!-- SCHEDA 2: STUDI BIBLICI -->
+  <div id="tab-studi" class="tab-panel">
     <div class="card">
       <div class="card-title">Nuovo studio biblico</div>
 
@@ -419,7 +544,7 @@
     </div>
   </div>
 
-  <!-- SCHEDA 2: SEGNATEMPO + INSERIMENTO MANUALE ORE E MINUTI -->
+  <!-- SCHEDA 3: SEGNATEMPO + INSERIMENTO MANUALE ORE E MINUTI -->
   <div id="tab-tempo" class="tab-panel">
     <div class="card">
       <div class="card-title">Segnatempo</div>
@@ -465,7 +590,7 @@
     </div>
   </div>
 
-  <!-- SCHEDA 3: SCRITTURE & PRESENTAZIONI CON PDF IN CASELLA MOBILE -->
+  <!-- SCHEDA 4: SCRITTURE & PRESENTAZIONI CON PDF IN CASELLA MOBILE -->
   <div id="tab-scritture" class="tab-panel">
     <div class="card">
       <div class="card-title">Nuova presentazione (con PDF volantino dedicato)</div>
@@ -509,12 +634,25 @@
     </div>
   </div>
 
-  <!-- SCHEDA 4: BACKUP -->
+  <!-- SCHEDA 5: BACKUP & RIPRISTINO -->
   <div id="tab-backup" class="tab-panel">
     <div class="card">
-      <div class="card-title">Backup Dati Ministero</div>
-      <button type="button" class="btn btn-secondary" onclick="showBackupJson()">Mostra codice backup</button>
+      <div class="card-title">Backup &amp; Ripristino Dati Ministero</div>
+
+      <button type="button" class="btn btn-primary" onclick="downloadMinisteroBackupFile()">Scarica file backup (.json)</button>
+      <button type="button" class="btn btn-secondary" onclick="showMinisteroBackupJson()">Mostra / Copia codice backup</button>
       <div id="backupBox" class="backup-box"></div>
+
+      <div style="margin-top:12px; padding-top:10px; border-top:1px solid #dee2e6;">
+        <label for="restoreMinisteroFileInput">Ripristina da file backup (.json)</label>
+        <input type="file" id="restoreMinisteroFileInput" accept=".json,application/json" style="width:100%; color:#000000; margin-bottom:8px;" onchange="restoreMinisteroFromFile(this)">
+
+        <label for="restoreMinisteroTextBox">Oppure incolla qui il codice backup salvato</label>
+        <textarea id="restoreMinisteroTextBox" rows="3" placeholder="Incolla qui il testo JSON del backup..."></textarea>
+        <button type="button" class="btn btn-warning" onclick="restoreMinisteroFromText()">Ripristina da codice</button>
+      </div>
+
+      <div class="helper-hint" id="ministeroBackupFeedback"></div>
     </div>
   </div>
 
@@ -542,11 +680,15 @@
 
 <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <script type="text/javascript">
-var STORAGE_KEY = "ministero_bb10_v3";
-var DB_NAME = "ministero_pdf_db_v3";
+var STORAGE_KEY = "ministero_bb10_main";
+var LEGACY_KEYS = ["ministero_bb10_v3", "ministero_bb10_v2", "ministero_bb10_v1"];
+var DB_NAME = "ministero_pdf_db_main";
 var DB_STORE = "pdfs";
 
+var DAY_NAMES_SHORT = ["Dom", "Lun", "Mar", "Mer", "Gio", "Ven", "Sab"];
+
 var defaultState = {
+  calendarEvents: [],
   studies: [],
   timeLogs: [],
   presentations: [],
@@ -572,6 +714,13 @@ function toIsoDate(d) {
   return yyyy + "-" + (mm < 10 ? "0" + mm : mm) + "-" + (dd < 10 ? "0" + dd : dd);
 }
 
+function parseIsoDate(isoStr) {
+  if (!isoStr || isoStr.indexOf("-") === -1) return new Date();
+  var p = isoStr.split("-");
+  if (p.length !== 3) return new Date();
+  return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10), 12, 0, 0);
+}
+
 function getTodayInfo() {
   var now = new Date();
   var days = ["Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"];
@@ -592,21 +741,76 @@ function formatDateIt(isoStr) {
   return p[2] + "/" + p[1] + "/" + p[0];
 }
 
+function formatDaysList(daysArr) {
+  if (!daysArr || daysArr.length === 0) return "";
+  var order = [1, 2, 3, 4, 5, 6, 0];
+  var labels = [];
+  for (var i = 0; i < order.length; i++) {
+    var d = order[i];
+    for (var j = 0; j < daysArr.length; j++) {
+      if (parseInt(daysArr[j], 10) === d) {
+        labels.push(DAY_NAMES_SHORT[d]);
+        break;
+      }
+    }
+  }
+  return labels.join(" · ");
+}
+
+function computeNextWeeklyIso(currentIso, daysArr) {
+  var baseDate = parseIsoDate(currentIso);
+  if (!daysArr || daysArr.length === 0) {
+    baseDate.setDate(baseDate.getDate() + 7);
+    return toIsoDate(baseDate);
+  }
+  for (var offset = 1; offset <= 7; offset++) {
+    var candidate = new Date(baseDate.getTime());
+    candidate.setDate(candidate.getDate() + offset);
+    var candDay = candidate.getDay();
+    for (var j = 0; j < daysArr.length; j++) {
+      if (parseInt(daysArr[j], 10) === candDay) {
+        return toIsoDate(candidate);
+      }
+    }
+  }
+  baseDate.setDate(baseDate.getDate() + 7);
+  return toIsoDate(baseDate);
+}
+
+function computeNextMonthlyIso(currentIso) {
+  var baseDate = parseIsoDate(currentIso);
+  var nextDate = new Date(baseDate.getFullYear(), baseDate.getMonth() + 1, baseDate.getDate(), 12, 0, 0);
+  return toIsoDate(nextDate);
+}
+
+function normalizeMinisteroState(parsed) {
+  var base = JSON.parse(JSON.stringify(defaultState));
+  if (!parsed || typeof parsed !== "object") return base;
+  if (parsed.calendarEvents && parsed.calendarEvents.length) base.calendarEvents = parsed.calendarEvents;
+  if (parsed.studies && parsed.studies.length) base.studies = parsed.studies;
+  if (parsed.timeLogs && parsed.timeLogs.length) base.timeLogs = parsed.timeLogs;
+  if (parsed.presentations && parsed.presentations.length) base.presentations = parsed.presentations;
+  if (parsed.scriptures && parsed.scriptures.length) base.scriptures = parsed.scriptures;
+  return base;
+}
+
 function loadState() {
   try {
     var raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      appState = JSON.parse(raw);
-    } else {
-      appState = JSON.parse(JSON.stringify(defaultState));
+    if (!raw) {
+      for (var i = 0; i < LEGACY_KEYS.length; i++) {
+        var oldRaw = localStorage.getItem(LEGACY_KEYS[i]);
+        if (oldRaw) {
+          raw = oldRaw;
+          break;
+        }
+      }
     }
+    appState = raw ? normalizeMinisteroState(JSON.parse(raw)) : JSON.parse(JSON.stringify(defaultState));
+    saveState();
   } catch (e) {
     appState = JSON.parse(JSON.stringify(defaultState));
   }
-  if (!appState.studies) appState.studies = [];
-  if (!appState.timeLogs) appState.timeLogs = [];
-  if (!appState.presentations) appState.presentations = [];
-  if (!appState.scriptures) appState.scriptures = [];
 }
 
 function saveState() {
@@ -626,6 +830,172 @@ function switchTab(tabName, btnEl) {
   if (btnEl) btnEl.className = "nav-btn active";
 }
 
+function toggleDayPill(el) {
+  if (el.className.indexOf("selected") !== -1) {
+    el.className = "day-pill";
+  } else {
+    el.className = "day-pill selected";
+  }
+}
+
+function getSelectedCalDays() {
+  var grid = document.getElementById("calDaysGrid");
+  var pills = grid.getElementsByClassName("day-pill");
+  var selected = [];
+  for (var i = 0; i < pills.length; i++) {
+    if (pills[i].className.indexOf("selected") !== -1) {
+      selected.push(parseInt(pills[i].getAttribute("data-day"), 10));
+    }
+  }
+  return selected;
+}
+
+function updateCalRepeatDaysVisibility() {
+  var rep = document.getElementById("calRepeat").value;
+  var box = document.getElementById("calWeeklyDaysBox");
+  box.style.display = (rep === "weekly") ? "block" : "none";
+}
+
+/* --- CALENDARIO SERVIZIO --- */
+function sortCalendarEvents() {
+  appState.calendarEvents.sort(function(a, b) {
+    var da = a.date || "";
+    var db = b.date || "";
+    if (da < db) return -1;
+    if (da > db) return 1;
+    var ta = a.time || "";
+    var tb = b.time || "";
+    if (ta < tb) return -1;
+    if (ta > tb) return 1;
+    return a.id - b.id;
+  });
+}
+
+function addCalendarEvent() {
+  var dateVal = document.getElementById("calDate").value || getTodayInfo().iso;
+  var timeVal = document.getElementById("calTime").value || "09:00";
+  var withWho = trimStr(document.getElementById("calWithWho").value);
+  var serviceKind = document.getElementById("calServiceKind").value || "Trolley";
+  var repeatType = document.getElementById("calRepeat").value || "none";
+  var repeatDays = (repeatType === "weekly") ? getSelectedCalDays() : [];
+  var note = trimStr(document.getElementById("calNote").value);
+
+  appState.calendarEvents.push({
+    id: new Date().getTime() + Math.floor(Math.random() * 100),
+    date: dateVal,
+    time: timeVal,
+    withWho: withWho,
+    serviceKind: serviceKind,
+    repeatType: repeatType,
+    repeatDays: repeatDays,
+    note: note,
+    done: false
+  });
+
+  sortCalendarEvents();
+  document.getElementById("calWithWho").value = "";
+  document.getElementById("calNote").value = "";
+  saveState();
+  renderCalendarEvents();
+}
+
+function handleCalendarEventAction(id) {
+  var info = getTodayInfo();
+  for (var i = 0; i < appState.calendarEvents.length; i++) {
+    var ev = appState.calendarEvents[i];
+    if (ev.id === id) {
+      var rep = ev.repeatType || "none";
+      if (rep === "daily") {
+        var dNext = parseIsoDate(ev.date || info.iso);
+        dNext.setDate(dNext.getDate() + 1);
+        ev.date = toIsoDate(dNext);
+        ev.done = false;
+      } else if (rep === "weekly") {
+        ev.date = computeNextWeeklyIso(ev.date || info.iso, ev.repeatDays || []);
+        ev.done = false;
+      } else if (rep === "monthly") {
+        ev.date = computeNextMonthlyIso(ev.date || info.iso);
+        ev.done = false;
+      } else {
+        ev.done = !ev.done;
+      }
+      break;
+    }
+  }
+  saveState();
+  renderCalendarEvents();
+}
+
+function deleteCalendarEvent(id) {
+  if (!confirm("Eliminare questo appuntamento dal calendario?")) return;
+  var next = [];
+  for (var i = 0; i < appState.calendarEvents.length; i++) {
+    if (appState.calendarEvents[i].id !== id) next.push(appState.calendarEvents[i]);
+  }
+  appState.calendarEvents = next;
+  saveState();
+  renderCalendarEvents();
+}
+
+function formatCalendarRepeatLabel(ev) {
+  var rep = ev.repeatType || "none";
+  if (rep === "daily") return "Ogni giorno";
+  if (rep === "weekly") {
+    var dl = formatDaysList(ev.repeatDays || []);
+    return dl ? ("Ogni settimana (" + dl + ")") : "Ogni settimana";
+  }
+  if (rep === "monthly") return "Ogni mese";
+  return "";
+}
+
+function renderCalendarEvents() {
+  var listEl = document.getElementById("calendarList");
+  sortCalendarEvents();
+
+  if (appState.calendarEvents.length === 0) {
+    listEl.innerHTML = '<div style="color:#495057; font-size:15px;">Nessun appuntamento di servizio in calendario.</div>';
+    return;
+  }
+
+  var html = "";
+  for (var i = 0; i < appState.calendarEvents.length; i++) {
+    var ev = appState.calendarEvents[i];
+    var kindLabel = ev.serviceKind || "Trolley";
+    var repLabel = formatCalendarRepeatLabel(ev);
+    var isRecurring = (ev.repeatType && ev.repeatType !== "none");
+
+    html += '<div class="item-card' + (ev.done ? ' cal-done' : '') + '">';
+    html += '  <div class="item-top">';
+    html += '    <div class="item-title">📅 ' + escapeHtml(formatDateIt(ev.date)) + ' · ⏰ ' + escapeHtml(ev.time || "--:--") + '</div>';
+    html += '    <div class="item-right">' + (ev.done ? '<span class="tag-pill tag-done">SVOLTO</span>' : '') + '</div>';
+    html += '  </div>';
+
+    html += '  <div>';
+    html += '    <span class="tag-pill tag-service">' + escapeHtml(kindLabel) + '</span>';
+    if (repLabel) {
+      html += '    <span class="tag-pill tag-repeat">🔁 ' + escapeHtml(repLabel) + '</span>';
+    }
+    html += '  </div>';
+
+    if (ev.withWho) {
+      html += '  <div class="item-sub">👤 Con chi: ' + escapeHtml(ev.withWho) + '</div>';
+    }
+    if (ev.note) {
+      html += '  <div class="item-body">📝 ' + escapeHtml(ev.note) + '</div>';
+    }
+
+    var actionBtnLabel = isRecurring ? "✓ Svolto & prossimo" : (ev.done ? "Riapri" : "✓ Svolto");
+
+    html += '  <div class="item-btns">';
+    html += '    <button type="button" class="btn btn-secondary btn-small" onclick="handleCalendarEventAction(' + ev.id + ')">' + escapeHtml(actionBtnLabel) + '</button>';
+    html += '    <button type="button" class="btn btn-danger btn-small" onclick="deleteCalendarEvent(' + ev.id + ')">Elimina</button>';
+    html += '  </div>';
+    html += '</div>';
+  }
+  listEl.innerHTML = html;
+}
+
+/* --- STUDI BIBLICI --- */
 function addStudy() {
   var personInp = document.getElementById("studyPerson");
   var dateInp = document.getElementById("studyDate");
@@ -1143,7 +1513,7 @@ function openPdfInFloatingWin(pdfId, pdfName) {
   getPdfFromDb(pdfId, function(record) {
     if (!record || !record.data) {
       fbBox.style.display = "block";
-      fbBox.innerHTML = "PDF non trovato in memoria.";
+      fbBox.innerHTML = "PDF non trovato in memoria (usa 'Allega PDF' se hai ripristinato da un altro dispositivo).";
       return;
     }
 
@@ -1267,10 +1637,81 @@ function closePdfWin() {
   document.addEventListener("touchend", onEnd, false);
 })();
 
-function showBackupJson() {
+/* --- BACKUP & RIPRISTINO --- */
+function showMinisteroBackupJson() {
   var box = document.getElementById("backupBox");
   box.style.display = "block";
   box.innerHTML = escapeHtml(JSON.stringify(appState));
+}
+
+function downloadMinisteroBackupFile() {
+  var info = getTodayInfo();
+  var jsonStr = JSON.stringify(appState, null, 2);
+  try {
+    var blob = new Blob([jsonStr], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "ministero-backup-" + info.iso + ".json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+  } catch (e) {
+    showMinisteroBackupJson();
+  }
+}
+
+function applyRestoredMinisteroJson(rawJson) {
+  var cleaned = trimStr(rawJson);
+  if (!cleaned) {
+    alert("Codice o file di backup non valido.");
+    return;
+  }
+  var parsed = null;
+  try {
+    parsed = JSON.parse(cleaned);
+  } catch (e) {
+    alert("Codice o file di backup non valido.");
+    return;
+  }
+  if (!parsed || typeof parsed !== "object") {
+    alert("Codice o file di backup non valido.");
+    return;
+  }
+  if (!confirm("Ripristinare i dati del backup sostituendo quelli attuali sullo schermo?")) return;
+
+  appState = normalizeMinisteroState(parsed);
+  saveState();
+  renderCalendarEvents();
+  renderStudies();
+  renderTimeLogs();
+  renderPresentations();
+  renderScriptures();
+
+  var fb = document.getElementById("ministeroBackupFeedback");
+  fb.innerHTML = "✓ Dati del ministero ripristinati correttamente!";
+  setTimeout(function() { fb.innerHTML = ""; }, 4000);
+}
+
+function restoreMinisteroFromFile(fileInp) {
+  if (!fileInp || !fileInp.files || fileInp.files.length === 0) return;
+  var f = fileInp.files[0];
+  if (!window.FileReader) {
+    alert("Lettura file non supportata in questo browser.");
+    return;
+  }
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    applyRestoredMinisteroJson(ev.target.result);
+    fileInp.value = "";
+  };
+  reader.readAsText(f);
+}
+
+function restoreMinisteroFromText() {
+  var txtBox = document.getElementById("restoreMinisteroTextBox");
+  applyRestoredMinisteroJson(txtBox.value);
 }
 
 function trimStr(s) {
@@ -1289,11 +1730,13 @@ function escapeHtml(str) {
 
 var todayInit = getTodayInfo();
 document.getElementById("todayLabel").innerHTML = todayInit.readable;
+document.getElementById("calDate").value = todayInit.iso;
 document.getElementById("studyDate").value = todayInit.iso;
 document.getElementById("manualDate").value = todayInit.iso;
 
 loadState();
 initPdfDb();
+renderCalendarEvents();
 renderStudies();
 renderTimeLogs();
 renderPresentations();
