@@ -13,14 +13,14 @@
   body {
     margin: 0;
     padding: 0;
-    background-color: #111417;
-    color: #f1f3f5;
+    background-color: #ffffff;
+    color: #000000;
     font-family: "Slate Pro", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     font-size: 18px;
     line-height: 1.4;
   }
   .header {
-    background-color: #1b2228;
+    background-color: #f8f9fa;
     padding: 12px 14px;
     border-bottom: 2px solid #2b8a3e;
     display: table;
@@ -38,12 +38,13 @@
   .app-title {
     font-size: 21px;
     font-weight: bold;
-    color: #ffffff;
+    color: #000000;
     margin: 0;
   }
   .date-badge {
     font-size: 14px;
-    color: #69db7c;
+    color: #2b8a3e;
+    font-weight: bold;
     margin-top: 2px;
   }
   .total-badge {
@@ -59,8 +60,8 @@
     display: table;
     width: 100%;
     table-layout: fixed;
-    background-color: #181c20;
-    border-bottom: 1px solid #2c3238;
+    background-color: #f1f3f5;
+    border-bottom: 1px solid #adb5bd;
   }
   .nav-btn {
     display: table-cell;
@@ -68,20 +69,21 @@
     padding: 13px 2px;
     font-size: 13px;
     font-weight: bold;
-    color: #adb5bd;
+    color: #212529;
     border-bottom: 3px solid transparent;
     cursor: pointer;
     user-select: none;
     vertical-align: middle;
   }
   .nav-btn.active {
-    color: #ffffff;
-    background-color: #21272d;
-    border-bottom: 3px solid #40c057;
+    color: #000000;
+    background-color: #ffffff;
+    border-bottom: 3px solid #2b8a3e;
   }
   .container {
     padding: 14px;
     max-width: 100%;
+    background-color: #ffffff;
   }
   .tab-panel {
     display: none;
@@ -90,8 +92,8 @@
     display: block;
   }
   .card {
-    background-color: #1c2126;
-    border: 1px solid #2e353d;
+    background-color: #ffffff;
+    border: 1px solid #adb5bd;
     border-radius: 8px;
     padding: 12px;
     margin-bottom: 14px;
@@ -99,10 +101,10 @@
   .card-title {
     font-size: 17px;
     font-weight: bold;
-    color: #69db7c;
+    color: #1e6b2d;
     margin: 0 0 10px 0;
     padding-bottom: 6px;
-    border-bottom: 1px solid #2e353d;
+    border-bottom: 1px solid #dee2e6;
   }
   .row-2col {
     display: table;
@@ -118,8 +120,8 @@
     padding-left: 6px;
   }
   .timer-box {
-    background-color: #14181c;
-    border: 1px solid #2e353d;
+    background-color: #f8f9fa;
+    border: 1px solid #adb5bd;
     border-radius: 8px;
     padding: 12px;
     text-align: center;
@@ -128,7 +130,7 @@
   .timer-display {
     font-size: 32px;
     font-weight: bold;
-    color: #69db7c;
+    color: #000000;
     letter-spacing: 1px;
     margin-bottom: 10px;
   }
@@ -149,16 +151,16 @@
     color: #ffffff;
   }
   .btn-secondary {
-    background-color: #343a40;
-    color: #f8f9fa;
-    border: 1px solid #495057;
+    background-color: #e9ecef;
+    color: #000000;
+    border: 1px solid #6c757d;
   }
   .btn-warning {
-    background-color: #9c6b12;
+    background-color: #d97706;
     color: #ffffff;
   }
   .btn-danger {
-    background-color: #862e2e;
+    background-color: #b91c1c;
     color: #ffffff;
   }
   .btn-small {
@@ -178,51 +180,42 @@
   .btn-cell:last-child {
     padding-right: 0;
   }
-  input[type="text"], input[type="number"], textarea {
-    width: 100%;
-    padding: 10px;
-    font-size: 16px;
-    background-color: #111417;
-    color: #ffffff;
-    border: 1px solid #495057;
-    border-radius: 6px;
-    margin-bottom: 10px;
-    font-family: inherit;
-  }
-  input[type="date"], input[type="time"], select {
+  input[type="text"], input[type="number"], input[type="date"], input[type="time"], select, textarea {
     width: 100%;
     padding: 10px;
     font-size: 16px;
     font-weight: bold;
     background-color: #ffffff;
     color: #000000;
-    border: 2px solid #40c057;
+    border: 1.5px solid #495057;
     border-radius: 6px;
     margin-bottom: 10px;
     font-family: inherit;
   }
   input:focus, select:focus, textarea:focus {
     outline: none;
-    border-color: #40c057;
+    border-color: #2b8a3e;
   }
   label {
     display: block;
     font-size: 14px;
-    color: #adb5bd;
+    font-weight: bold;
+    color: #212529;
     margin-bottom: 4px;
   }
   .item-card {
-    background-color: #14181c;
-    border-left: 4px solid #69db7c;
+    background-color: #ffffff;
+    border: 1px solid #ced4da;
+    border-left: 4px solid #2b8a3e;
     border-radius: 6px;
     padding: 10px;
     margin-bottom: 10px;
   }
   .item-card.scripture {
-    border-left-color: #74c0fc;
+    border-left-color: #1971c2;
   }
   .item-card.presentation {
-    border-left-color: #ffd43b;
+    border-left-color: #d97706;
   }
   .item-top {
     display: table;
@@ -233,22 +226,24 @@
     display: table-cell;
     font-size: 16px;
     font-weight: bold;
-    color: #ffffff;
+    color: #000000;
   }
   .item-right {
     display: table-cell;
     text-align: right;
     font-size: 12px;
-    color: #adb5bd;
+    font-weight: bold;
+    color: #343a40;
   }
   .item-sub {
     font-size: 13px;
-    color: #74c0fc;
+    font-weight: bold;
+    color: #1864ab;
     margin-bottom: 6px;
   }
   .item-body {
     font-size: 15px;
-    color: #e9ecef;
+    color: #000000;
     margin-bottom: 8px;
     white-space: pre-wrap;
   }
@@ -261,19 +256,21 @@
   }
   .pdf-tag {
     display: inline-block;
-    background-color: #2b4c7e;
-    color: #ffffff;
+    background-color: #e7f5ff;
+    color: #1864ab;
+    border: 1px solid #74c0fc;
     font-size: 12px;
+    font-weight: bold;
     padding: 2px 7px;
     border-radius: 4px;
     margin-bottom: 6px;
   }
   .backup-box {
-    background-color: #111417;
+    background-color: #f8f9fa;
     border: 1px dashed #495057;
     padding: 10px;
     font-size: 13px;
-    color: #ced4da;
+    color: #000000;
     white-space: pre-wrap;
     border-radius: 6px;
     margin-top: 10px;
@@ -287,8 +284,8 @@
     left: 10px;
     width: 340px;
     max-width: 95%;
-    background-color: #1b2228;
-    border: 2px solid #40c057;
+    background-color: #ffffff;
+    border: 2px solid #2b8a3e;
     border-radius: 8px;
     z-index: 9999;
     display: none;
@@ -317,9 +314,9 @@
     white-space: nowrap;
   }
   .win-btn {
-    background-color: #111417;
-    color: #ffffff;
-    border: 1px solid #ffffff;
+    background-color: #ffffff;
+    color: #000000;
+    border: 1px solid #000000;
     border-radius: 4px;
     font-size: 12px;
     font-weight: bold;
@@ -331,7 +328,7 @@
     padding: 8px;
     max-height: 360px;
     overflow: auto;
-    background-color: #111417;
+    background-color: #ffffff;
   }
   .floating-pdf-body.minimized {
     display: none;
@@ -346,7 +343,8 @@
     text-align: center;
     vertical-align: middle;
     font-size: 13px;
-    color: #ffd43b;
+    font-weight: bold;
+    color: #000000;
   }
   #pdfCanvas {
     display: block;
@@ -357,7 +355,8 @@
   }
   .pdf-fallback-msg {
     font-size: 13px;
-    color: #ffd43b;
+    font-weight: bold;
+    color: #b91c1c;
     padding: 8px;
   }
 </style>
@@ -461,7 +460,7 @@
 
     <div class="card">
       <div class="card-title">Riepilogo e registrazioni</div>
-      <div id="timeSummaryBox" style="font-size:15px; color:#69db7c; font-weight:bold; margin-bottom:10px;"></div>
+      <div id="timeSummaryBox" style="font-size:15px; color:#1e6b2d; font-weight:bold; margin-bottom:10px;"></div>
       <div id="timeLogsList"></div>
     </div>
   </div>
@@ -484,7 +483,7 @@
       <textarea id="presNote" rows="2" placeholder="Punti chiave o appunti..."></textarea>
 
       <label for="presPdfFile">Allega PDF per questa presentazione</label>
-      <input type="file" id="presPdfFile" accept="application/pdf,.pdf" style="width:100%; color:#ffffff; margin-bottom:10px;">
+      <input type="file" id="presPdfFile" accept="application/pdf,.pdf" style="width:100%; color:#000000; margin-bottom:10px;">
 
       <button type="button" class="btn btn-primary" onclick="addPresentation()">+ Salva presentazione</button>
     </div>
@@ -543,8 +542,8 @@
 
 <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <script type="text/javascript">
-var STORAGE_KEY = "ministero_bb10_v2";
-var DB_NAME = "ministero_pdf_db_v2";
+var STORAGE_KEY = "ministero_bb10_v3";
+var DB_NAME = "ministero_pdf_db_v3";
 var DB_STORE = "pdfs";
 
 var defaultState = {
@@ -556,12 +555,10 @@ var defaultState = {
 
 var appState = null;
 
-// Timer stato
 var timerInterval = null;
 var timerElapsedSec = 0;
 var timerRunning = false;
 
-// PDF stato
 var pdfDoc = null;
 var pdfCurrentPage = 1;
 var pdfTotalPages = 1;
@@ -629,7 +626,6 @@ function switchTab(tabName, btnEl) {
   if (btnEl) btnEl.className = "nav-btn active";
 }
 
-/* --- STUDI BIBLICI --- */
 function addStudy() {
   var personInp = document.getElementById("studyPerson");
   var dateInp = document.getElementById("studyDate");
@@ -694,7 +690,7 @@ function deleteStudy(id) {
 function renderStudies() {
   var listEl = document.getElementById("studiesList");
   if (appState.studies.length === 0) {
-    listEl.innerHTML = '<div style="color:#868e96; font-size:15px;">Nessuno studio biblico registrato.</div>';
+    listEl.innerHTML = '<div style="color:#495057; font-size:15px;">Nessuno studio biblico registrato.</div>';
     return;
   }
 
@@ -707,9 +703,9 @@ function renderStudies() {
     html += '    <div class="item-right">📅 ' + escapeHtml(formatDateIt(s.date)) + ' · ⏰ ' + escapeHtml(s.time || "--:--") + '</div>';
     html += '  </div>';
     if (s.topic) html += '  <div class="item-sub">📖 ' + escapeHtml(s.topic) + '</div>';
-    if (s.scripture) html += '  <div class="item-sub" style="color:#ffd43b;">✝ ' + escapeHtml(s.scripture) + '</div>';
+    if (s.scripture) html += '  <div class="item-sub" style="color:#9c6b12;">✝ ' + escapeHtml(s.scripture) + '</div>';
     if (s.notes) html += '  <div class="item-body">' + escapeHtml(s.notes) + '</div>';
-    if (s.lastDoneDate) html += '  <div style="font-size:12px; color:#69db7c; margin-bottom:6px;">✓ Ultimo studio: ' + escapeHtml(formatDateIt(s.lastDoneDate)) + '</div>';
+    if (s.lastDoneDate) html += '  <div style="font-size:12px; color:#1e6b2d; font-weight:bold; margin-bottom:6px;">✓ Ultimo studio: ' + escapeHtml(formatDateIt(s.lastDoneDate)) + '</div>';
     html += '  <div class="item-btns">';
     html += '    <button type="button" class="btn btn-primary btn-small" onclick="markStudyDoneNextWeek(' + s.id + ')">✓ Fatto (+7gg)</button>';
     html += '    <button type="button" class="btn btn-danger btn-small" onclick="deleteStudy(' + s.id + ')">Elimina</button>';
@@ -719,7 +715,6 @@ function renderStudies() {
   listEl.innerHTML = html;
 }
 
-/* --- TEMPO: SEGNATEMPO + MANUALE --- */
 function formatSecHms(totalSec) {
   var h = Math.floor(totalSec / 3600);
   var m = Math.floor((totalSec % 3600) / 60);
@@ -831,7 +826,7 @@ function renderTimeLogs() {
 
   var listEl = document.getElementById("timeLogsList");
   if (appState.timeLogs.length === 0) {
-    listEl.innerHTML = '<div style="color:#868e96; font-size:15px;">Nessun tempo registrato.</div>';
+    listEl.innerHTML = '<div style="color:#495057; font-size:15px;">Nessun tempo registrato.</div>';
     return;
   }
 
@@ -853,7 +848,6 @@ function renderTimeLogs() {
   listEl.innerHTML = html;
 }
 
-/* --- INDEXEDDB PER PDF VOLANTINI DEDICATI --- */
 function initPdfDb(callback) {
   if (!window.indexedDB) {
     if (callback) callback(false);
@@ -939,7 +933,6 @@ function getPdfFromDb(pdfId, callback) {
   }
 }
 
-/* --- PRESENTAZIONI & SCRITTURE --- */
 function addPresentation() {
   var titleInp = document.getElementById("presTitle");
   var introInp = document.getElementById("presIntro");
@@ -1056,7 +1049,7 @@ function deletePresentation(id) {
 function renderPresentations() {
   var listEl = document.getElementById("presentationsList");
   if (appState.presentations.length === 0) {
-    listEl.innerHTML = '<div style="color:#868e96; font-size:15px;">Nessuna presentazione salvata.</div>';
+    listEl.innerHTML = '<div style="color:#495057; font-size:15px;">Nessuna presentazione salvata.</div>';
     return;
   }
 
@@ -1070,9 +1063,9 @@ function renderPresentations() {
     if (p.pdfName) {
       html += '  <div class="pdf-tag">📄 PDF: ' + escapeHtml(p.pdfName) + '</div>';
     }
-    if (p.scripture) html += '  <div class="item-sub" style="color:#ffd43b;">✝ ' + escapeHtml(p.scripture) + '</div>';
+    if (p.scripture) html += '  <div class="item-sub" style="color:#9c6b12;">✝ ' + escapeHtml(p.scripture) + '</div>';
     if (p.intro) html += '  <div class="item-body">' + escapeHtml(p.intro) + '</div>';
-    if (p.note) html += '  <div class="item-body" style="color:#adb5bd; font-size:14px;">Note: ' + escapeHtml(p.note) + '</div>';
+    if (p.note) html += '  <div class="item-body" style="color:#343a40; font-size:14px;">Note: ' + escapeHtml(p.note) + '</div>';
     html += '  <div class="item-btns">';
     if (p.pdfId) {
       html += '    <button type="button" class="btn btn-primary btn-small" onclick="openPdfInFloatingWin(\'' + escapeHtml(p.pdfId) + '\', \'' + escapeHtml(p.pdfName) + '\')">Apri PDF mobile</button>';
@@ -1119,14 +1112,14 @@ function deleteScripture(id) {
 function renderScriptures() {
   var listEl = document.getElementById("scripturesList");
   if (appState.scriptures.length === 0) {
-    listEl.innerHTML = '<div style="color:#868e96; font-size:14px;">Nessuna scrittura salvata.</div>';
+    listEl.innerHTML = '<div style="color:#495057; font-size:14px;">Nessuna scrittura salvata.</div>';
     return;
   }
   var html = "";
   for (var i = 0; i < appState.scriptures.length; i++) {
     var sc = appState.scriptures[i];
     html += '<div class="item-card scripture">';
-    html += '  <div class="item-top"><div class="item-title" style="color:#74c0fc;">' + escapeHtml(sc.ref) + '</div></div>';
+    html += '  <div class="item-top"><div class="item-title" style="color:#1864ab;">' + escapeHtml(sc.ref) + '</div></div>';
     if (sc.text) html += '  <div class="item-body">' + escapeHtml(sc.text) + '</div>';
     html += '  <div class="item-btns"><button type="button" class="btn btn-danger btn-small" onclick="deleteScripture(' + sc.id + ')">Elimina</button></div>';
     html += '</div>';
@@ -1134,7 +1127,6 @@ function renderScriptures() {
   listEl.innerHTML = html;
 }
 
-/* --- CASELLA MOBILE PDF: APRI, CHIUDI, RIDUCI, TRASCINA --- */
 function openPdfInFloatingWin(pdfId, pdfName) {
   var win = document.getElementById("floatingPdfWin");
   var body = document.getElementById("floatingPdfBody");
@@ -1275,7 +1267,6 @@ function closePdfWin() {
   document.addEventListener("touchend", onEnd, false);
 })();
 
-/* --- BACKUP --- */
 function showBackupJson() {
   var box = document.getElementById("backupBox");
   box.style.display = "block";
@@ -1296,7 +1287,6 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
-// Avvio
 var todayInit = getTodayInfo();
 document.getElementById("todayLabel").innerHTML = todayInit.readable;
 document.getElementById("studyDate").value = todayInit.iso;
