@@ -66,8 +66,8 @@
   .nav-btn {
     display: table-cell;
     text-align: center;
-    padding: 12px 2px;
-    font-size: 12px;
+    padding: 11px 1px;
+    font-size: 11px;
     font-weight: bold;
     color: #212529;
     border-bottom: 3px solid transparent;
@@ -105,6 +105,34 @@
     margin: 0 0 10px 0;
     padding-bottom: 6px;
     border-bottom: 1px solid #dee2e6;
+  }
+  .stats-grid {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    margin-bottom: 12px;
+    background-color: #f8f9fa;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+  }
+  .stat-cell {
+    display: table-cell;
+    text-align: center;
+    padding: 8px 4px;
+    border-right: 1px solid #dee2e6;
+  }
+  .stat-cell:last-child {
+    border-right: none;
+  }
+  .stat-num {
+    font-size: 17px;
+    font-weight: bold;
+    color: #000000;
+  }
+  .stat-lbl {
+    font-size: 11px;
+    font-weight: bold;
+    color: #343a40;
   }
   .row-2col {
     display: table;
@@ -239,6 +267,9 @@
     padding: 10px;
     margin-bottom: 10px;
   }
+  .item-card.vu {
+    border-left-color: #0ca678;
+  }
   .item-card.scripture {
     border-left-color: #1971c2;
   }
@@ -340,7 +371,7 @@
     margin-top: 8px;
   }
 
-  /* Finestra PDF mobile apribile e chiudibile */
+  /* Finestra PDF mobile apribile e chiudibile con Zoom */
   .floating-pdf-win {
     position: fixed;
     top: 68px;
@@ -383,8 +414,8 @@
     border-radius: 4px;
     font-size: 12px;
     font-weight: bold;
-    padding: 3px 8px;
-    margin-left: 4px;
+    padding: 3px 7px;
+    margin-left: 3px;
     cursor: pointer;
   }
   .floating-pdf-body {
@@ -411,8 +442,6 @@
   }
   #pdfCanvas {
     display: block;
-    max-width: 100%;
-    height: auto;
     margin: 0 auto;
     background-color: #ffffff;
   }
@@ -437,10 +466,11 @@
 </div>
 
 <div class="nav-bar">
-  <div class="nav-btn active" onclick="switchTab('calendario', this)">Calendario</div>
+  <div class="nav-btn active" onclick="switchTab('calendario', this)">Cal.</div>
+  <div class="nav-btn" onclick="switchTab('vu', this)">VU</div>
   <div class="nav-btn" onclick="switchTab('studi', this)">Studi</div>
   <div class="nav-btn" onclick="switchTab('tempo', this)">Tempo</div>
-  <div class="nav-btn" onclick="switchTab('scritture', this)">Scritture/PDF</div>
+  <div class="nav-btn" onclick="switchTab('scritture', this)">PDF</div>
   <div class="nav-btn" onclick="switchTab('backup', this)">Backup</div>
 </div>
 
@@ -507,7 +537,47 @@
     </div>
   </div>
 
-  <!-- SCHEDA 2: STUDI BIBLICI -->
+  <!-- SCHEDA 2: VISITE ULTERIORI (VU) -->
+  <div id="tab-vu" class="tab-panel">
+    <div class="card">
+      <div class="card-title">Nuova Visita Ulteriore (VU)</div>
+
+      <label for="vuPerson">Nome persona</label>
+      <input type="text" id="vuPerson" placeholder="Nome o descrizione persona...">
+
+      <label for="vuAddress">Via / Indirizzo / Zona</label>
+      <input type="text" id="vuAddress" placeholder="Via, civico, citofono...">
+
+      <div class="row-2col">
+        <div class="col-half">
+          <label for="vuDate">Prossima visita</label>
+          <input type="date" id="vuDate">
+        </div>
+        <div class="col-half">
+          <label for="vuLang">Lingua</label>
+          <input type="text" id="vuLang" placeholder="Italiano / Tedesco...">
+        </div>
+      </div>
+
+      <label for="vuTopic">Argomento / Domanda lasciata</label>
+      <input type="text" id="vuTopic" placeholder="Di cosa avete parlato...">
+
+      <label for="vuScripture">Scrittura letta / lasciata</label>
+      <input type="text" id="vuScripture" placeholder="Es. Salmo 83:18 / Giovanni 5:28, 29">
+
+      <label for="vuNotes">Note</label>
+      <textarea id="vuNotes" rows="2" placeholder="Interessi, orario migliore per trovare la persona..."></textarea>
+
+      <button type="button" class="btn btn-primary" onclick="addReturnVisit()">+ Aggiungi Visita Ulteriore</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Elenco Visite Ulteriori</div>
+      <div id="vuList"></div>
+    </div>
+  </div>
+
+  <!-- SCHEDA 3: STUDI BIBLICI -->
   <div id="tab-studi" class="tab-panel">
     <div class="card">
       <div class="card-title">Nuovo studio biblico</div>
@@ -544,7 +614,7 @@
     </div>
   </div>
 
-  <!-- SCHEDA 3: SEGNATEMPO + INSERIMENTO MANUALE ORE E MINUTI -->
+  <!-- SCHEDA 4: SEGNATEMPO + INSERIMENTO MANUALE + RIEPILOGO RAPPORTO -->
   <div id="tab-tempo" class="tab-panel">
     <div class="card">
       <div class="card-title">Segnatempo</div>
@@ -584,13 +654,26 @@
     </div>
 
     <div class="card">
-      <div class="card-title">Riepilogo e registrazioni</div>
-      <div id="timeSummaryBox" style="font-size:15px; color:#1e6b2d; font-weight:bold; margin-bottom:10px;"></div>
+      <div class="card-title">Riepilogo rapporto mensile</div>
+      <div class="stats-grid">
+        <div class="stat-cell">
+          <div class="stat-num" id="repMonthHours">0h 00m</div>
+          <div class="stat-lbl">Ore mese</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-num" id="repStudiesCount">0</div>
+          <div class="stat-lbl">Studi</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-num" id="repVuCount">0</div>
+          <div class="stat-lbl">Visite (VU)</div>
+        </div>
+      </div>
       <div id="timeLogsList"></div>
     </div>
   </div>
 
-  <!-- SCHEDA 4: SCRITTURE & PRESENTAZIONI CON PDF IN CASELLA MOBILE -->
+  <!-- SCHEDA 5: SCRITTURE & PRESENTAZIONI CON PDF IN CASELLA MOBILE -->
   <div id="tab-scritture" class="tab-panel">
     <div class="card">
       <div class="card-title">Nuova presentazione (con PDF volantino dedicato)</div>
@@ -634,7 +717,7 @@
     </div>
   </div>
 
-  <!-- SCHEDA 5: BACKUP & RIPRISTINO -->
+  <!-- SCHEDA 6: BACKUP & RIPRISTINO -->
   <div id="tab-backup" class="tab-panel">
     <div class="card">
       <div class="card-title">Backup &amp; Ripristino Dati Ministero</div>
@@ -658,11 +741,13 @@
 
 </div>
 
-<!-- CASELLA MOBILE PDF APRIBILE E CHIUDIBILE -->
+<!-- CASELLA MOBILE PDF APRIBILE E CHIUDIBILE CON ZOOM -->
 <div id="floatingPdfWin" class="floating-pdf-win">
   <div id="floatingPdfDragBar" class="floating-pdf-bar">
     <div class="floating-pdf-title" id="floatingPdfTitle">Volantino PDF</div>
     <div class="floating-pdf-ctrls">
+      <button type="button" class="win-btn" onclick="changePdfZoom(-0.2)">-</button>
+      <button type="button" class="win-btn" onclick="changePdfZoom(0.2)">+</button>
       <button type="button" class="win-btn" onclick="toggleMinimizePdfWin()">_</button>
       <button type="button" class="win-btn" onclick="closePdfWin()">✕</button>
     </div>
@@ -689,6 +774,7 @@ var DAY_NAMES_SHORT = ["Dom", "Lun", "Mar", "Mer", "Gio", "Ven", "Sab"];
 
 var defaultState = {
   calendarEvents: [],
+  returnVisits: [],
   studies: [],
   timeLogs: [],
   presentations: [],
@@ -704,6 +790,7 @@ var timerRunning = false;
 var pdfDoc = null;
 var pdfCurrentPage = 1;
 var pdfTotalPages = 1;
+var pdfCurrentScale = 0.9;
 var pdfDb = null;
 var pendingReplacePresId = null;
 
@@ -787,6 +874,7 @@ function normalizeMinisteroState(parsed) {
   var base = JSON.parse(JSON.stringify(defaultState));
   if (!parsed || typeof parsed !== "object") return base;
   if (parsed.calendarEvents && parsed.calendarEvents.length) base.calendarEvents = parsed.calendarEvents;
+  if (parsed.returnVisits && parsed.returnVisits.length) base.returnVisits = parsed.returnVisits;
   if (parsed.studies && parsed.studies.length) base.studies = parsed.studies;
   if (parsed.timeLogs && parsed.timeLogs.length) base.timeLogs = parsed.timeLogs;
   if (parsed.presentations && parsed.presentations.length) base.presentations = parsed.presentations;
@@ -828,6 +916,9 @@ function switchTab(tabName, btnEl) {
   for (var j = 0; j < btns.length; j++) btns[j].className = "nav-btn";
   document.getElementById("tab-" + tabName).className = "tab-panel active";
   if (btnEl) btnEl.className = "nav-btn active";
+  if (tabName === "tempo") {
+    renderTimeLogs();
+  }
 }
 
 function toggleDayPill(el) {
@@ -995,6 +1086,103 @@ function renderCalendarEvents() {
   listEl.innerHTML = html;
 }
 
+/* --- VISITE ULTERIORI (VU) --- */
+function addReturnVisit() {
+  var personInp = document.getElementById("vuPerson");
+  var addrInp = document.getElementById("vuAddress");
+  var dateInp = document.getElementById("vuDate");
+  var langInp = document.getElementById("vuLang");
+  var topicInp = document.getElementById("vuTopic");
+  var scrInp = document.getElementById("vuScripture");
+  var notesInp = document.getElementById("vuNotes");
+
+  var person = trimStr(personInp.value);
+  if (!person) {
+    alert("Inserisci il nome o riferimento della persona.");
+    personInp.focus();
+    return;
+  }
+
+  var info = getTodayInfo();
+  appState.returnVisits.unshift({
+    id: new Date().getTime() + Math.floor(Math.random() * 100),
+    person: person,
+    address: trimStr(addrInp.value),
+    date: dateInp.value || info.iso,
+    lang: trimStr(langInp.value),
+    topic: trimStr(topicInp.value),
+    scripture: trimStr(scrInp.value),
+    notes: trimStr(notesInp.value),
+    lastVisitDate: ""
+  });
+
+  personInp.value = "";
+  addrInp.value = "";
+  langInp.value = "";
+  topicInp.value = "";
+  scrInp.value = "";
+  notesInp.value = "";
+  saveState();
+  renderReturnVisits();
+  renderTimeLogs();
+}
+
+function markVuDoneNextWeek(id) {
+  for (var i = 0; i < appState.returnVisits.length; i++) {
+    if (appState.returnVisits[i].id === id) {
+      var vu = appState.returnVisits[i];
+      var baseDate = vu.date ? parseIsoDate(vu.date) : new Date();
+      vu.lastVisitDate = vu.date || getTodayInfo().iso;
+      baseDate.setDate(baseDate.getDate() + 7);
+      vu.date = toIsoDate(baseDate);
+      break;
+    }
+  }
+  saveState();
+  renderReturnVisits();
+}
+
+function deleteReturnVisit(id) {
+  if (!confirm("Eliminare questa visita ulteriore?")) return;
+  var next = [];
+  for (var i = 0; i < appState.returnVisits.length; i++) {
+    if (appState.returnVisits[i].id !== id) next.push(appState.returnVisits[i]);
+  }
+  appState.returnVisits = next;
+  saveState();
+  renderReturnVisits();
+  renderTimeLogs();
+}
+
+function renderReturnVisits() {
+  var listEl = document.getElementById("vuList");
+  if (appState.returnVisits.length === 0) {
+    listEl.innerHTML = '<div style="color:#495057; font-size:15px;">Nessuna visita ulteriore registrata.</div>';
+    return;
+  }
+
+  var html = "";
+  for (var i = 0; i < appState.returnVisits.length; i++) {
+    var v = appState.returnVisits[i];
+    html += '<div class="item-card vu">';
+    html += '  <div class="item-top">';
+    html += '    <div class="item-title">' + escapeHtml(v.person) + (v.lang ? ' <span style="font-size:12px; color:#1864ab;">(' + escapeHtml(v.lang) + ')</span>' : '') + '</div>';
+    html += '    <div class="item-right">📅 ' + escapeHtml(formatDateIt(v.date)) + '</div>';
+    html += '  </div>';
+    if (v.address) html += '  <div class="item-sub" style="color:#1e6b2d;">📍 ' + escapeHtml(v.address) + '</div>';
+    if (v.topic) html += '  <div class="item-sub">💬 ' + escapeHtml(v.topic) + '</div>';
+    if (v.scripture) html += '  <div class="item-sub" style="color:#9c6b12;">✝ ' + escapeHtml(v.scripture) + '</div>';
+    if (v.notes) html += '  <div class="item-body">' + escapeHtml(v.notes) + '</div>';
+    if (v.lastVisitDate) html += '  <div style="font-size:12px; color:#1e6b2d; font-weight:bold; margin-bottom:6px;">✓ Ultima visita: ' + escapeHtml(formatDateIt(v.lastVisitDate)) + '</div>';
+    html += '  <div class="item-btns">';
+    html += '    <button type="button" class="btn btn-primary btn-small" onclick="markVuDoneNextWeek(' + v.id + ')">✓ Fatta (+7gg)</button>';
+    html += '    <button type="button" class="btn btn-danger btn-small" onclick="deleteReturnVisit(' + v.id + ')">Elimina</button>';
+    html += '  </div>';
+    html += '</div>';
+  }
+  listEl.innerHTML = html;
+}
+
 /* --- STUDI BIBLICI --- */
 function addStudy() {
   var personInp = document.getElementById("studyPerson");
@@ -1029,6 +1217,7 @@ function addStudy() {
   notesInp.value = "";
   saveState();
   renderStudies();
+  renderTimeLogs();
 }
 
 function markStudyDoneNextWeek(id) {
@@ -1055,6 +1244,7 @@ function deleteStudy(id) {
   appState.studies = next;
   saveState();
   renderStudies();
+  renderTimeLogs();
 }
 
 function renderStudies() {
@@ -1190,9 +1380,12 @@ function renderTimeLogs() {
   var mh = Math.floor(monthMins / 60);
   var mm = monthMins % 60;
   var mmStr = (mm < 10 ? "0" + mm : mm);
-  document.getElementById("monthTotalBadge").innerHTML = "Mese: " + mh + "h " + mmStr + "m";
-  document.getElementById("timeSummaryBox").innerHTML =
-    "Totale mese corrente: " + mh + "h " + mmStr + "m (" + monthMins + " min)";
+  var totalFormatted = mh + "h " + mmStr + "m";
+
+  document.getElementById("monthTotalBadge").innerHTML = "Mese: " + totalFormatted;
+  document.getElementById("repMonthHours").innerHTML = totalFormatted;
+  document.getElementById("repStudiesCount").innerHTML = appState.studies.length;
+  document.getElementById("repVuCount").innerHTML = appState.returnVisits.length;
 
   var listEl = document.getElementById("timeLogsList");
   if (appState.timeLogs.length === 0) {
@@ -1509,6 +1702,7 @@ function openPdfInFloatingWin(pdfId, pdfName) {
   win.style.display = "block";
   fbBox.style.display = "none";
   navRow.style.display = "none";
+  pdfCurrentScale = 0.9;
 
   getPdfFromDb(pdfId, function(record) {
     if (!record || !record.data) {
@@ -1551,11 +1745,20 @@ function renderCurrentPdfPage() {
   document.getElementById("pdfPageLabel").innerHTML = "Pag. " + pdfCurrentPage + " / " + pdfTotalPages;
 
   pdfDoc.getPage(pdfCurrentPage).then(function(page) {
-    var viewport = page.getViewport({ scale: 0.9 });
+    var viewport = page.getViewport({ scale: pdfCurrentScale });
     canvas.width = viewport.width;
     canvas.height = viewport.height;
     page.render({ canvasContext: ctx, viewport: viewport });
   });
+}
+
+function changePdfZoom(delta) {
+  if (!pdfDoc) return;
+  var nextScale = pdfCurrentScale + delta;
+  if (nextScale < 0.5) nextScale = 0.5;
+  if (nextScale > 2.5) nextScale = 2.5;
+  pdfCurrentScale = nextScale;
+  renderCurrentPdfPage();
 }
 
 function changePdfPage(delta) {
@@ -1684,6 +1887,7 @@ function applyRestoredMinisteroJson(rawJson) {
   appState = normalizeMinisteroState(parsed);
   saveState();
   renderCalendarEvents();
+  renderReturnVisits();
   renderStudies();
   renderTimeLogs();
   renderPresentations();
@@ -1731,12 +1935,14 @@ function escapeHtml(str) {
 var todayInit = getTodayInfo();
 document.getElementById("todayLabel").innerHTML = todayInit.readable;
 document.getElementById("calDate").value = todayInit.iso;
+document.getElementById("vuDate").value = todayInit.iso;
 document.getElementById("studyDate").value = todayInit.iso;
 document.getElementById("manualDate").value = todayInit.iso;
 
 loadState();
 initPdfDb();
 renderCalendarEvents();
+renderReturnVisits();
 renderStudies();
 renderTimeLogs();
 renderPresentations();
