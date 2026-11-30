@@ -197,6 +197,7 @@
     cursor: pointer;
     font-family: inherit;
     margin-bottom: 8px;
+    text-decoration: none;
   }
   .btn:last-child {
     margin-bottom: 0;
@@ -760,6 +761,9 @@
     </div>
     <canvas id="pdfCanvas"></canvas>
     <div id="pdfFallbackBox" class="pdf-fallback-msg" style="display:none;"></div>
+    <div id="pdfNativeLinkBox" style="display:none; margin-top:8px;">
+      <a id="pdfNativeLink" class="btn btn-primary" target="_blank" rel="noopener">Apri PDF nel browser / telefono</a>
+    </div>
   </div>
 </div>
 
@@ -793,6 +797,7 @@ var pdfTotalPages = 1;
 var pdfCurrentScale = 0.9;
 var pdfDb = null;
 var pendingReplacePresId = null;
+var lastPdfBlobUrl = null;
 
 function toIsoDate(d) {
   var yyyy = d.getFullYear();
@@ -947,7 +952,6 @@ function updateCalRepeatDaysVisibility() {
   box.style.display = (rep === "weekly") ? "block" : "none";
 }
 
-/* --- CALENDARIO SERVIZIO --- */
 function sortCalendarEvents() {
   appState.calendarEvents.sort(function(a, b) {
     var da = a.date || "";
@@ -1086,7 +1090,6 @@ function renderCalendarEvents() {
   listEl.innerHTML = html;
 }
 
-/* --- VISITE ULTERIORI (VU) --- */
 function addReturnVisit() {
   var personInp = document.getElementById("vuPerson");
   var addrInp = document.getElementById("vuAddress");
@@ -1183,7 +1186,6 @@ function renderReturnVisits() {
   listEl.innerHTML = html;
 }
 
-/* --- STUDI BIBLICI --- */
 function addStudy() {
   var personInp = document.getElementById("studyPerson");
   var dateInp = document.getElementById("studyDate");
@@ -1224,7 +1226,7 @@ function markStudyDoneNextWeek(id) {
   for (var i = 0; i < appState.studies.length; i++) {
     if (appState.studies[i].id === id) {
       var st = appState.studies[i];
-      var baseDate = st.date ? new Date(st.date + "T12:00:00") : new Date();
+      var baseDate = st.date ? parseIsoDate(st.date) : new Date();
       st.lastDoneDate = st.date || getTodayInfo().iso;
       baseDate.setDate(baseDate.getDate() + 7);
       st.date = toIsoDate(baseDate);
@@ -1690,18 +1692,42 @@ function renderScriptures() {
   listEl.innerHTML = html;
 }
 
+function prepareNativePdfLink(arrayBuffer) {
+  var linkBox = document.getElementById("pdfNativeLinkBox");
+  var linkEl = document.getElementById("pdfNativeLink");
+  if (lastPdfBlobUrl && window.URL && window.URL.revokeObjectURL) {
+    try { window.URL.revokeObjectURL(lastPdfBlobUrl); } catch (e) {}
+    lastPdfBlobUrl = null;
+  }
+  if (window.Blob && window.URL && window.URL.createObjectURL) {
+    try {
+      var blob = new Blob([arrayBuffer], { type: "application/pdf" });
+      lastPdfBlobUrl = window.URL.createObjectURL(blob);
+      linkEl.href = lastPdfBlobUrl;
+      linkBox.style.display = "block";
+    } catch (e) {
+      linkBox.style.display = "none";
+    }
+  }
+}
+
 function openPdfInFloatingWin(pdfId, pdfName) {
   var win = document.getElementById("floatingPdfWin");
   var body = document.getElementById("floatingPdfBody");
   var titleEl = document.getElementById("floatingPdfTitle");
   var fbBox = document.getElementById("pdfFallbackBox");
   var navRow = document.getElementById("pdfPageNav");
+  var linkBox = document.getElementById("pdfNativeLinkBox");
+  var canvas = document.getElementById("pdfCanvas");
 
   titleEl.innerHTML = escapeHtml(pdfName || "Volantino PDF");
   body.className = "floating-pdf-body";
   win.style.display = "block";
   fbBox.style.display = "none";
   navRow.style.display = "none";
+  linkBox.style.display = "none";
+  canvas.style.display = "none";
+  pdfDoc = null;
   pdfCurrentScale = 0.9;
 
   getPdfFromDb(pdfId, function(record) {
@@ -1711,9 +1737,11 @@ function openPdfInFloatingWin(pdfId, pdfName) {
       return;
     }
 
+    prepareNativePdfLink(record.data);
+
     if (!window.pdfjsLib || !window.pdfjsLib.getDocument) {
       fbBox.style.display = "block";
-      fbBox.innerHTML = "Visualizzatore PDF non disponibile in questa modalità o su questo browser.";
+      fbBox.innerHTML = "Visualizzatore interno non supportato su questo browser. Usa il pulsante qui sotto per aprire il PDF.";
       return;
     }
 
@@ -1723,17 +1751,18 @@ function openPdfInFloatingWin(pdfId, pdfName) {
         pdfDoc = doc;
         pdfTotalPages = doc.numPages;
         pdfCurrentPage = 1;
+        canvas.style.display = "block";
         if (pdfTotalPages > 1) {
           navRow.style.display = "table";
         }
         renderCurrentPdfPage();
       }, function() {
         fbBox.style.display = "block";
-        fbBox.innerHTML = "Impossibile aprire il PDF su questo browser.";
+        fbBox.innerHTML = "Impossibile disegnare il PDF su questo browser. Usa il pulsante qui sotto per aprirlo.";
       });
     } catch (e) {
       fbBox.style.display = "block";
-      fbBox.innerHTML = "Errore apertura PDF: " + escapeHtml(e.message);
+      fbBox.innerHTML = "Visualizzatore interno non disponibile su questo browser. Usa il pulsante qui sotto per aprire il PDF.";
     }
   });
 }
@@ -1840,7 +1869,6 @@ function closePdfWin() {
   document.addEventListener("touchend", onEnd, false);
 })();
 
-/* --- BACKUP & RIPRISTINO --- */
 function showMinisteroBackupJson() {
   var box = document.getElementById("backupBox");
   box.style.display = "block";
