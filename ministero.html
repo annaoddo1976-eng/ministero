@@ -66,7 +66,7 @@
   .nav-btn {
     display: table-cell;
     text-align: center;
-    padding: 11px 1px;
+    padding: 12px 2px;
     font-size: 11px;
     font-weight: bold;
     color: #212529;
@@ -197,7 +197,6 @@
     cursor: pointer;
     font-family: inherit;
     margin-bottom: 8px;
-    text-decoration: none;
   }
   .btn:last-child {
     margin-bottom: 0;
@@ -267,9 +266,6 @@
     border-radius: 6px;
     padding: 10px;
     margin-bottom: 10px;
-  }
-  .item-card.vu {
-    border-left-color: #0ca678;
   }
   .item-card.scripture {
     border-left-color: #1971c2;
@@ -342,17 +338,6 @@
     color: #000000;
     border: 1px solid #6c757d;
   }
-  .pdf-tag {
-    display: inline-block;
-    background-color: #e7f5ff;
-    color: #1864ab;
-    border: 1px solid #74c0fc;
-    font-size: 12px;
-    font-weight: bold;
-    padding: 2px 7px;
-    border-radius: 4px;
-    margin-bottom: 6px;
-  }
   .backup-box {
     background-color: #f8f9fa;
     border: 1px dashed #495057;
@@ -371,87 +356,6 @@
     color: #1e6b2d;
     margin-top: 8px;
   }
-
-  /* Finestra PDF mobile apribile e chiudibile con Zoom */
-  .floating-pdf-win {
-    position: fixed;
-    top: 68px;
-    left: 10px;
-    width: 340px;
-    max-width: 95%;
-    background-color: #ffffff;
-    border: 2px solid #2b8a3e;
-    border-radius: 8px;
-    z-index: 9999;
-    display: none;
-  }
-  .floating-pdf-bar {
-    background-color: #2b8a3e;
-    color: #ffffff;
-    padding: 8px 10px;
-    border-radius: 6px 6px 0 0;
-    display: table;
-    width: 100%;
-    cursor: move;
-    user-select: none;
-  }
-  .floating-pdf-title {
-    display: table-cell;
-    vertical-align: middle;
-    font-size: 14px;
-    font-weight: bold;
-    overflow: hidden;
-  }
-  .floating-pdf-ctrls {
-    display: table-cell;
-    text-align: right;
-    vertical-align: middle;
-    white-space: nowrap;
-  }
-  .win-btn {
-    background-color: #ffffff;
-    color: #000000;
-    border: 1px solid #000000;
-    border-radius: 4px;
-    font-size: 12px;
-    font-weight: bold;
-    padding: 3px 7px;
-    margin-left: 3px;
-    cursor: pointer;
-  }
-  .floating-pdf-body {
-    padding: 8px;
-    max-height: 360px;
-    overflow: auto;
-    background-color: #ffffff;
-  }
-  .floating-pdf-body.minimized {
-    display: none;
-  }
-  .pdf-nav-row {
-    display: table;
-    width: 100%;
-    margin-bottom: 6px;
-  }
-  .pdf-nav-cell {
-    display: table-cell;
-    text-align: center;
-    vertical-align: middle;
-    font-size: 13px;
-    font-weight: bold;
-    color: #000000;
-  }
-  #pdfCanvas {
-    display: block;
-    margin: 0 auto;
-    background-color: #ffffff;
-  }
-  .pdf-fallback-msg {
-    font-size: 13px;
-    font-weight: bold;
-    color: #b91c1c;
-    padding: 8px;
-  }
 </style>
 </head>
 <body>
@@ -467,11 +371,10 @@
 </div>
 
 <div class="nav-bar">
-  <div class="nav-btn active" onclick="switchTab('calendario', this)">Cal.</div>
-  <div class="nav-btn" onclick="switchTab('vu', this)">VU</div>
+  <div class="nav-btn active" onclick="switchTab('calendario', this)">Calendario</div>
   <div class="nav-btn" onclick="switchTab('studi', this)">Studi</div>
   <div class="nav-btn" onclick="switchTab('tempo', this)">Tempo</div>
-  <div class="nav-btn" onclick="switchTab('scritture', this)">PDF</div>
+  <div class="nav-btn" onclick="switchTab('scritture', this)">Scritture</div>
   <div class="nav-btn" onclick="switchTab('backup', this)">Backup</div>
 </div>
 
@@ -538,47 +441,7 @@
     </div>
   </div>
 
-  <!-- SCHEDA 2: VISITE ULTERIORI (VU) -->
-  <div id="tab-vu" class="tab-panel">
-    <div class="card">
-      <div class="card-title">Nuova Visita Ulteriore (VU)</div>
-
-      <label for="vuPerson">Nome persona</label>
-      <input type="text" id="vuPerson" placeholder="Nome o descrizione persona...">
-
-      <label for="vuAddress">Via / Indirizzo / Zona</label>
-      <input type="text" id="vuAddress" placeholder="Via, civico, citofono...">
-
-      <div class="row-2col">
-        <div class="col-half">
-          <label for="vuDate">Prossima visita</label>
-          <input type="date" id="vuDate">
-        </div>
-        <div class="col-half">
-          <label for="vuLang">Lingua</label>
-          <input type="text" id="vuLang" placeholder="Italiano / Tedesco...">
-        </div>
-      </div>
-
-      <label for="vuTopic">Argomento / Domanda lasciata</label>
-      <input type="text" id="vuTopic" placeholder="Di cosa avete parlato...">
-
-      <label for="vuScripture">Scrittura letta / lasciata</label>
-      <input type="text" id="vuScripture" placeholder="Es. Salmo 83:18 / Giovanni 5:28, 29">
-
-      <label for="vuNotes">Note</label>
-      <textarea id="vuNotes" rows="2" placeholder="Interessi, orario migliore per trovare la persona..."></textarea>
-
-      <button type="button" class="btn btn-primary" onclick="addReturnVisit()">+ Aggiungi Visita Ulteriore</button>
-    </div>
-
-    <div class="card">
-      <div class="card-title">Elenco Visite Ulteriori</div>
-      <div id="vuList"></div>
-    </div>
-  </div>
-
-  <!-- SCHEDA 3: STUDI BIBLICI -->
+  <!-- SCHEDA 2: STUDI BIBLICI -->
   <div id="tab-studi" class="tab-panel">
     <div class="card">
       <div class="card-title">Nuovo studio biblico</div>
@@ -615,7 +478,7 @@
     </div>
   </div>
 
-  <!-- SCHEDA 4: SEGNATEMPO + INSERIMENTO MANUALE + RIEPILOGO RAPPORTO -->
+  <!-- SCHEDA 3: SEGNATEMPO + INSERIMENTO MANUALE + RIEPILOGO RAPPORTO -->
   <div id="tab-tempo" class="tab-panel">
     <div class="card">
       <div class="card-title">Segnatempo</div>
@@ -649,7 +512,7 @@
       <input type="number" id="manualMinutes" min="0" max="59" value="30">
 
       <label for="manualNote">Descrizione / Attività (opzionale)</label>
-      <input type="text" id="manualNote" placeholder="Es. Visita / Studio / Servizio...">
+      <input type="text" id="manualNote" placeholder="Es. Studio / Servizio...">
 
       <button type="button" class="btn btn-primary" onclick="addManualTime()">+ Registra tempo</button>
     </div>
@@ -665,22 +528,18 @@
           <div class="stat-num" id="repStudiesCount">0</div>
           <div class="stat-lbl">Studi</div>
         </div>
-        <div class="stat-cell">
-          <div class="stat-num" id="repVuCount">0</div>
-          <div class="stat-lbl">Visite (VU)</div>
-        </div>
       </div>
       <div id="timeLogsList"></div>
     </div>
   </div>
 
-  <!-- SCHEDA 5: SCRITTURE & PRESENTAZIONI CON PDF IN CASELLA MOBILE -->
+  <!-- SCHEDA 4: SCRITTURE & PRESENTAZIONI -->
   <div id="tab-scritture" class="tab-panel">
     <div class="card">
-      <div class="card-title">Nuova presentazione (con PDF volantino dedicato)</div>
+      <div class="card-title">Nuova presentazione</div>
 
-      <label for="presTitle">Titolo presentazione / volantino</label>
-      <input type="text" id="presTitle" placeholder="Es. Volantino / Tema...">
+      <label for="presTitle">Titolo presentazione</label>
+      <input type="text" id="presTitle" placeholder="Es. Tema / Introduzione...">
 
       <label for="presIntro">Domanda / Introduzione</label>
       <textarea id="presIntro" rows="2" placeholder="Come inizi la conversazione..."></textarea>
@@ -691,15 +550,11 @@
       <label for="presNote">Note presentazione</label>
       <textarea id="presNote" rows="2" placeholder="Punti chiave o appunti..."></textarea>
 
-      <label for="presPdfFile">Allega PDF per questa presentazione</label>
-      <input type="file" id="presPdfFile" accept="application/pdf,.pdf" style="width:100%; color:#000000; margin-bottom:10px;">
-
       <button type="button" class="btn btn-primary" onclick="addPresentation()">+ Salva presentazione</button>
     </div>
 
     <div class="card">
       <div class="card-title">Presentazioni pronte</div>
-      <input type="file" id="replacePdfFileInput" accept="application/pdf,.pdf" style="display:none;" onchange="handleReplacePdfSelected(this)">
       <div id="presentationsList"></div>
     </div>
 
@@ -718,7 +573,7 @@
     </div>
   </div>
 
-  <!-- SCHEDA 6: BACKUP & RIPRISTINO -->
+  <!-- SCHEDA 5: BACKUP & RIPRISTINO -->
   <div id="tab-backup" class="tab-panel">
     <div class="card">
       <div class="card-title">Backup &amp; Ripristino Dati Ministero</div>
@@ -742,43 +597,14 @@
 
 </div>
 
-<!-- CASELLA MOBILE PDF APRIBILE E CHIUDIBILE CON ZOOM -->
-<div id="floatingPdfWin" class="floating-pdf-win">
-  <div id="floatingPdfDragBar" class="floating-pdf-bar">
-    <div class="floating-pdf-title" id="floatingPdfTitle">Volantino PDF</div>
-    <div class="floating-pdf-ctrls">
-      <button type="button" class="win-btn" onclick="changePdfZoom(-0.2)">-</button>
-      <button type="button" class="win-btn" onclick="changePdfZoom(0.2)">+</button>
-      <button type="button" class="win-btn" onclick="toggleMinimizePdfWin()">_</button>
-      <button type="button" class="win-btn" onclick="closePdfWin()">✕</button>
-    </div>
-  </div>
-  <div id="floatingPdfBody" class="floating-pdf-body">
-    <div class="pdf-nav-row" id="pdfPageNav" style="display:none;">
-      <div class="pdf-nav-cell" style="text-align:left;"><button type="button" class="btn btn-secondary btn-small" onclick="changePdfPage(-1)">◀ Prec</button></div>
-      <div class="pdf-nav-cell" id="pdfPageLabel">Pag. 1 / 1</div>
-      <div class="pdf-nav-cell" style="text-align:right;"><button type="button" class="btn btn-secondary btn-small" onclick="changePdfPage(1)">Succ ▶</button></div>
-    </div>
-    <canvas id="pdfCanvas"></canvas>
-    <div id="pdfFallbackBox" class="pdf-fallback-msg" style="display:none;"></div>
-    <div id="pdfNativeLinkBox" style="display:none; margin-top:8px;">
-      <a id="pdfNativeLink" class="btn btn-primary" target="_blank" rel="noopener">Apri PDF nel browser / telefono</a>
-    </div>
-  </div>
-</div>
-
-<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 <script type="text/javascript">
 var STORAGE_KEY = "ministero_bb10_main";
 var LEGACY_KEYS = ["ministero_bb10_v3", "ministero_bb10_v2", "ministero_bb10_v1"];
-var DB_NAME = "ministero_pdf_db_main";
-var DB_STORE = "pdfs";
 
 var DAY_NAMES_SHORT = ["Dom", "Lun", "Mar", "Mer", "Gio", "Ven", "Sab"];
 
 var defaultState = {
   calendarEvents: [],
-  returnVisits: [],
   studies: [],
   timeLogs: [],
   presentations: [],
@@ -790,14 +616,6 @@ var appState = null;
 var timerInterval = null;
 var timerElapsedSec = 0;
 var timerRunning = false;
-
-var pdfDoc = null;
-var pdfCurrentPage = 1;
-var pdfTotalPages = 1;
-var pdfCurrentScale = 0.9;
-var pdfDb = null;
-var pendingReplacePresId = null;
-var lastPdfBlobUrl = null;
 
 function toIsoDate(d) {
   var yyyy = d.getFullYear();
@@ -879,7 +697,6 @@ function normalizeMinisteroState(parsed) {
   var base = JSON.parse(JSON.stringify(defaultState));
   if (!parsed || typeof parsed !== "object") return base;
   if (parsed.calendarEvents && parsed.calendarEvents.length) base.calendarEvents = parsed.calendarEvents;
-  if (parsed.returnVisits && parsed.returnVisits.length) base.returnVisits = parsed.returnVisits;
   if (parsed.studies && parsed.studies.length) base.studies = parsed.studies;
   if (parsed.timeLogs && parsed.timeLogs.length) base.timeLogs = parsed.timeLogs;
   if (parsed.presentations && parsed.presentations.length) base.presentations = parsed.presentations;
@@ -1090,102 +907,6 @@ function renderCalendarEvents() {
   listEl.innerHTML = html;
 }
 
-function addReturnVisit() {
-  var personInp = document.getElementById("vuPerson");
-  var addrInp = document.getElementById("vuAddress");
-  var dateInp = document.getElementById("vuDate");
-  var langInp = document.getElementById("vuLang");
-  var topicInp = document.getElementById("vuTopic");
-  var scrInp = document.getElementById("vuScripture");
-  var notesInp = document.getElementById("vuNotes");
-
-  var person = trimStr(personInp.value);
-  if (!person) {
-    alert("Inserisci il nome o riferimento della persona.");
-    personInp.focus();
-    return;
-  }
-
-  var info = getTodayInfo();
-  appState.returnVisits.unshift({
-    id: new Date().getTime() + Math.floor(Math.random() * 100),
-    person: person,
-    address: trimStr(addrInp.value),
-    date: dateInp.value || info.iso,
-    lang: trimStr(langInp.value),
-    topic: trimStr(topicInp.value),
-    scripture: trimStr(scrInp.value),
-    notes: trimStr(notesInp.value),
-    lastVisitDate: ""
-  });
-
-  personInp.value = "";
-  addrInp.value = "";
-  langInp.value = "";
-  topicInp.value = "";
-  scrInp.value = "";
-  notesInp.value = "";
-  saveState();
-  renderReturnVisits();
-  renderTimeLogs();
-}
-
-function markVuDoneNextWeek(id) {
-  for (var i = 0; i < appState.returnVisits.length; i++) {
-    if (appState.returnVisits[i].id === id) {
-      var vu = appState.returnVisits[i];
-      var baseDate = vu.date ? parseIsoDate(vu.date) : new Date();
-      vu.lastVisitDate = vu.date || getTodayInfo().iso;
-      baseDate.setDate(baseDate.getDate() + 7);
-      vu.date = toIsoDate(baseDate);
-      break;
-    }
-  }
-  saveState();
-  renderReturnVisits();
-}
-
-function deleteReturnVisit(id) {
-  if (!confirm("Eliminare questa visita ulteriore?")) return;
-  var next = [];
-  for (var i = 0; i < appState.returnVisits.length; i++) {
-    if (appState.returnVisits[i].id !== id) next.push(appState.returnVisits[i]);
-  }
-  appState.returnVisits = next;
-  saveState();
-  renderReturnVisits();
-  renderTimeLogs();
-}
-
-function renderReturnVisits() {
-  var listEl = document.getElementById("vuList");
-  if (appState.returnVisits.length === 0) {
-    listEl.innerHTML = '<div style="color:#495057; font-size:15px;">Nessuna visita ulteriore registrata.</div>';
-    return;
-  }
-
-  var html = "";
-  for (var i = 0; i < appState.returnVisits.length; i++) {
-    var v = appState.returnVisits[i];
-    html += '<div class="item-card vu">';
-    html += '  <div class="item-top">';
-    html += '    <div class="item-title">' + escapeHtml(v.person) + (v.lang ? ' <span style="font-size:12px; color:#1864ab;">(' + escapeHtml(v.lang) + ')</span>' : '') + '</div>';
-    html += '    <div class="item-right">📅 ' + escapeHtml(formatDateIt(v.date)) + '</div>';
-    html += '  </div>';
-    if (v.address) html += '  <div class="item-sub" style="color:#1e6b2d;">📍 ' + escapeHtml(v.address) + '</div>';
-    if (v.topic) html += '  <div class="item-sub">💬 ' + escapeHtml(v.topic) + '</div>';
-    if (v.scripture) html += '  <div class="item-sub" style="color:#9c6b12;">✝ ' + escapeHtml(v.scripture) + '</div>';
-    if (v.notes) html += '  <div class="item-body">' + escapeHtml(v.notes) + '</div>';
-    if (v.lastVisitDate) html += '  <div style="font-size:12px; color:#1e6b2d; font-weight:bold; margin-bottom:6px;">✓ Ultima visita: ' + escapeHtml(formatDateIt(v.lastVisitDate)) + '</div>';
-    html += '  <div class="item-btns">';
-    html += '    <button type="button" class="btn btn-primary btn-small" onclick="markVuDoneNextWeek(' + v.id + ')">✓ Fatta (+7gg)</button>';
-    html += '    <button type="button" class="btn btn-danger btn-small" onclick="deleteReturnVisit(' + v.id + ')">Elimina</button>';
-    html += '  </div>';
-    html += '</div>';
-  }
-  listEl.innerHTML = html;
-}
-
 function addStudy() {
   var personInp = document.getElementById("studyPerson");
   var dateInp = document.getElementById("studyDate");
@@ -1387,7 +1108,6 @@ function renderTimeLogs() {
   document.getElementById("monthTotalBadge").innerHTML = "Mese: " + totalFormatted;
   document.getElementById("repMonthHours").innerHTML = totalFormatted;
   document.getElementById("repStudiesCount").innerHTML = appState.studies.length;
-  document.getElementById("repVuCount").innerHTML = appState.returnVisits.length;
 
   var listEl = document.getElementById("timeLogsList");
   if (appState.timeLogs.length === 0) {
@@ -1413,97 +1133,11 @@ function renderTimeLogs() {
   listEl.innerHTML = html;
 }
 
-function initPdfDb(callback) {
-  if (!window.indexedDB) {
-    if (callback) callback(false);
-    return;
-  }
-  try {
-    var req = window.indexedDB.open(DB_NAME, 1);
-    req.onupgradeneeded = function(ev) {
-      var db = ev.target.result;
-      if (!db.objectStoreNames.contains(DB_STORE)) {
-        db.createObjectStore(DB_STORE, { keyPath: "id" });
-      }
-    };
-    req.onsuccess = function(ev) {
-      pdfDb = ev.target.result;
-      if (callback) callback(true);
-    };
-    req.onerror = function() {
-      if (callback) callback(false);
-    };
-  } catch (e) {
-    if (callback) callback(false);
-  }
-}
-
-function savePdfToDb(pdfId, pdfName, arrayBuffer, callback) {
-  if (!pdfDb) {
-    initPdfDb(function(ok) {
-      if (!ok) {
-        if (callback) callback(false);
-        return;
-      }
-      savePdfToDb(pdfId, pdfName, arrayBuffer, callback);
-    });
-    return;
-  }
-  try {
-    var tx = pdfDb.transaction([DB_STORE], "readwrite");
-    var store = tx.objectStore(DB_STORE);
-    store.put({ id: pdfId, name: pdfName, data: arrayBuffer });
-    tx.oncomplete = function() {
-      if (callback) callback(true);
-    };
-    tx.onerror = function() {
-      if (callback) callback(false);
-    };
-  } catch (e) {
-    if (callback) callback(false);
-  }
-}
-
-function deletePdfFromDb(pdfId) {
-  if (!pdfDb || !pdfId) return;
-  try {
-    var tx = pdfDb.transaction([DB_STORE], "readwrite");
-    tx.objectStore(DB_STORE).delete(pdfId);
-  } catch (e) {}
-}
-
-function getPdfFromDb(pdfId, callback) {
-  if (!pdfDb) {
-    initPdfDb(function(ok) {
-      if (!ok) {
-        callback(null);
-        return;
-      }
-      getPdfFromDb(pdfId, callback);
-    });
-    return;
-  }
-  try {
-    var tx = pdfDb.transaction([DB_STORE], "readonly");
-    var store = tx.objectStore(DB_STORE);
-    var req = store.get(pdfId);
-    req.onsuccess = function() {
-      callback(req.result || null);
-    };
-    req.onerror = function() {
-      callback(null);
-    };
-  } catch (e) {
-    callback(null);
-  }
-}
-
 function addPresentation() {
   var titleInp = document.getElementById("presTitle");
   var introInp = document.getElementById("presIntro");
   var scrInp = document.getElementById("presScripture");
   var noteInp = document.getElementById("presNote");
-  var fileInp = document.getElementById("presPdfFile");
 
   var title = trimStr(titleInp.value);
   if (!title) {
@@ -1512,99 +1146,27 @@ function addPresentation() {
     return;
   }
 
-  var uniquePdfId = "pdf_" + new Date().getTime() + "_" + Math.floor(Math.random() * 10000);
-  var hasFile = (fileInp && fileInp.files && fileInp.files.length > 0);
+  appState.presentations.unshift({
+    id: new Date().getTime() + Math.floor(Math.random() * 10000),
+    title: title,
+    intro: trimStr(introInp.value),
+    scripture: trimStr(scrInp.value),
+    note: trimStr(noteInp.value)
+  });
 
-  function finalizeSave(pdfName) {
-    appState.presentations.unshift({
-      id: new Date().getTime() + Math.floor(Math.random() * 10000),
-      title: title,
-      intro: trimStr(introInp.value),
-      scripture: trimStr(scrInp.value),
-      note: trimStr(noteInp.value),
-      pdfId: pdfName ? uniquePdfId : "",
-      pdfName: pdfName || ""
-    });
-
-    titleInp.value = "";
-    introInp.value = "";
-    scrInp.value = "";
-    noteInp.value = "";
-    if (fileInp) fileInp.value = "";
-    saveState();
-    renderPresentations();
-  }
-
-  if (hasFile && window.FileReader) {
-    var f = fileInp.files[0];
-    var reader = new FileReader();
-    reader.onload = function(ev) {
-      savePdfToDb(uniquePdfId, f.name, ev.target.result, function(savedOk) {
-        if (!savedOk) {
-          alert("Nota: non è stato possibile salvare il PDF in memoria, ma la presentazione verrà salvata.");
-          finalizeSave("");
-        } else {
-          finalizeSave(f.name);
-        }
-      });
-    };
-    reader.readAsArrayBuffer(f);
-  } else {
-    finalizeSave("");
-  }
-}
-
-function triggerReplacePdf(presId) {
-  pendingReplacePresId = presId;
-  var inp = document.getElementById("replacePdfFileInput");
-  inp.value = "";
-  inp.click();
-}
-
-function handleReplacePdfSelected(inp) {
-  if (!pendingReplacePresId || !inp.files || inp.files.length === 0) return;
-  var f = inp.files[0];
-  var targetPresId = pendingReplacePresId;
-  pendingReplacePresId = null;
-
-  var presObj = null;
-  for (var i = 0; i < appState.presentations.length; i++) {
-    if (appState.presentations[i].id === targetPresId) {
-      presObj = appState.presentations[i];
-      break;
-    }
-  }
-  if (!presObj) return;
-
-  var newPdfId = "pdf_" + new Date().getTime() + "_" + Math.floor(Math.random() * 10000);
-  var reader = new FileReader();
-  reader.onload = function(ev) {
-    savePdfToDb(newPdfId, f.name, ev.target.result, function(ok) {
-      if (ok) {
-        if (presObj.pdfId) deletePdfFromDb(presObj.pdfId);
-        presObj.pdfId = newPdfId;
-        presObj.pdfName = f.name;
-        saveState();
-        renderPresentations();
-      } else {
-        alert("Impossibile salvare il PDF.");
-      }
-    });
-  };
-  reader.readAsArrayBuffer(f);
+  titleInp.value = "";
+  introInp.value = "";
+  scrInp.value = "";
+  noteInp.value = "";
+  saveState();
+  renderPresentations();
 }
 
 function deletePresentation(id) {
   if (!confirm("Eliminare questa presentazione?")) return;
   var next = [];
   for (var i = 0; i < appState.presentations.length; i++) {
-    if (appState.presentations[i].id === id) {
-      if (appState.presentations[i].pdfId) {
-        deletePdfFromDb(appState.presentations[i].pdfId);
-      }
-    } else {
-      next.push(appState.presentations[i]);
-    }
+    if (appState.presentations[i].id !== id) next.push(appState.presentations[i]);
   }
   appState.presentations = next;
   saveState();
@@ -1625,17 +1187,10 @@ function renderPresentations() {
     html += '  <div class="item-top">';
     html += '    <div class="item-title">' + escapeHtml(p.title) + '</div>';
     html += '  </div>';
-    if (p.pdfName) {
-      html += '  <div class="pdf-tag">📄 PDF: ' + escapeHtml(p.pdfName) + '</div>';
-    }
     if (p.scripture) html += '  <div class="item-sub" style="color:#9c6b12;">✝ ' + escapeHtml(p.scripture) + '</div>';
     if (p.intro) html += '  <div class="item-body">' + escapeHtml(p.intro) + '</div>';
     if (p.note) html += '  <div class="item-body" style="color:#343a40; font-size:14px;">Note: ' + escapeHtml(p.note) + '</div>';
     html += '  <div class="item-btns">';
-    if (p.pdfId) {
-      html += '    <button type="button" class="btn btn-primary btn-small" onclick="openPdfInFloatingWin(\'' + escapeHtml(p.pdfId) + '\', \'' + escapeHtml(p.pdfName) + '\')">Apri PDF mobile</button>';
-    }
-    html += '    <button type="button" class="btn btn-secondary btn-small" onclick="triggerReplacePdf(' + p.id + ')">' + (p.pdfId ? 'Cambia PDF' : '+ Allega PDF') + '</button>';
     html += '    <button type="button" class="btn btn-danger btn-small" onclick="deletePresentation(' + p.id + ')">Elimina</button>';
     html += '  </div>';
     html += '</div>';
@@ -1692,183 +1247,6 @@ function renderScriptures() {
   listEl.innerHTML = html;
 }
 
-function prepareNativePdfLink(arrayBuffer) {
-  var linkBox = document.getElementById("pdfNativeLinkBox");
-  var linkEl = document.getElementById("pdfNativeLink");
-  if (lastPdfBlobUrl && window.URL && window.URL.revokeObjectURL) {
-    try { window.URL.revokeObjectURL(lastPdfBlobUrl); } catch (e) {}
-    lastPdfBlobUrl = null;
-  }
-  if (window.Blob && window.URL && window.URL.createObjectURL) {
-    try {
-      var blob = new Blob([arrayBuffer], { type: "application/pdf" });
-      lastPdfBlobUrl = window.URL.createObjectURL(blob);
-      linkEl.href = lastPdfBlobUrl;
-      linkBox.style.display = "block";
-    } catch (e) {
-      linkBox.style.display = "none";
-    }
-  }
-}
-
-function openPdfInFloatingWin(pdfId, pdfName) {
-  var win = document.getElementById("floatingPdfWin");
-  var body = document.getElementById("floatingPdfBody");
-  var titleEl = document.getElementById("floatingPdfTitle");
-  var fbBox = document.getElementById("pdfFallbackBox");
-  var navRow = document.getElementById("pdfPageNav");
-  var linkBox = document.getElementById("pdfNativeLinkBox");
-  var canvas = document.getElementById("pdfCanvas");
-
-  titleEl.innerHTML = escapeHtml(pdfName || "Volantino PDF");
-  body.className = "floating-pdf-body";
-  win.style.display = "block";
-  fbBox.style.display = "none";
-  navRow.style.display = "none";
-  linkBox.style.display = "none";
-  canvas.style.display = "none";
-  pdfDoc = null;
-  pdfCurrentScale = 0.9;
-
-  getPdfFromDb(pdfId, function(record) {
-    if (!record || !record.data) {
-      fbBox.style.display = "block";
-      fbBox.innerHTML = "PDF non trovato in memoria (usa 'Allega PDF' se hai ripristinato da un altro dispositivo).";
-      return;
-    }
-
-    prepareNativePdfLink(record.data);
-
-    if (!window.pdfjsLib || !window.pdfjsLib.getDocument) {
-      fbBox.style.display = "block";
-      fbBox.innerHTML = "Visualizzatore interno non supportato su questo browser. Usa il pulsante qui sotto per aprire il PDF.";
-      return;
-    }
-
-    try {
-      var typedArray = new Uint8Array(record.data);
-      window.pdfjsLib.getDocument({ data: typedArray }).promise.then(function(doc) {
-        pdfDoc = doc;
-        pdfTotalPages = doc.numPages;
-        pdfCurrentPage = 1;
-        canvas.style.display = "block";
-        if (pdfTotalPages > 1) {
-          navRow.style.display = "table";
-        }
-        renderCurrentPdfPage();
-      }, function() {
-        fbBox.style.display = "block";
-        fbBox.innerHTML = "Impossibile disegnare il PDF su questo browser. Usa il pulsante qui sotto per aprirlo.";
-      });
-    } catch (e) {
-      fbBox.style.display = "block";
-      fbBox.innerHTML = "Visualizzatore interno non disponibile su questo browser. Usa il pulsante qui sotto per aprire il PDF.";
-    }
-  });
-}
-
-function renderCurrentPdfPage() {
-  if (!pdfDoc) return;
-  var canvas = document.getElementById("pdfCanvas");
-  var ctx = canvas.getContext("2d");
-  document.getElementById("pdfPageLabel").innerHTML = "Pag. " + pdfCurrentPage + " / " + pdfTotalPages;
-
-  pdfDoc.getPage(pdfCurrentPage).then(function(page) {
-    var viewport = page.getViewport({ scale: pdfCurrentScale });
-    canvas.width = viewport.width;
-    canvas.height = viewport.height;
-    page.render({ canvasContext: ctx, viewport: viewport });
-  });
-}
-
-function changePdfZoom(delta) {
-  if (!pdfDoc) return;
-  var nextScale = pdfCurrentScale + delta;
-  if (nextScale < 0.5) nextScale = 0.5;
-  if (nextScale > 2.5) nextScale = 2.5;
-  pdfCurrentScale = nextScale;
-  renderCurrentPdfPage();
-}
-
-function changePdfPage(delta) {
-  if (!pdfDoc) return;
-  var nextPage = pdfCurrentPage + delta;
-  if (nextPage < 1 || nextPage > pdfTotalPages) return;
-  pdfCurrentPage = nextPage;
-  renderCurrentPdfPage();
-}
-
-function toggleMinimizePdfWin() {
-  var body = document.getElementById("floatingPdfBody");
-  if (body.className.indexOf("minimized") !== -1) {
-    body.className = "floating-pdf-body";
-  } else {
-    body.className = "floating-pdf-body minimized";
-  }
-}
-
-function closePdfWin() {
-  document.getElementById("floatingPdfWin").style.display = "none";
-}
-
-(function enableFloatingDrag() {
-  var win = document.getElementById("floatingPdfWin");
-  var bar = document.getElementById("floatingPdfDragBar");
-  var dragging = false;
-  var startX = 0;
-  var startY = 0;
-  var origLeft = 10;
-  var origTop = 68;
-
-  function onStart(clientX, clientY) {
-    dragging = true;
-    startX = clientX;
-    startY = clientY;
-    origLeft = parseInt(win.style.left, 10) || 10;
-    origTop = parseInt(win.style.top, 10) || 68;
-  }
-
-  function onMove(clientX, clientY) {
-    if (!dragging) return;
-    var dx = clientX - startX;
-    var dy = clientY - startY;
-    var nextLeft = origLeft + dx;
-    var nextTop = origTop + dy;
-    if (nextLeft < 0) nextLeft = 0;
-    if (nextTop < 0) nextTop = 0;
-    win.style.left = nextLeft + "px";
-    win.style.top = nextTop + "px";
-  }
-
-  function onEnd() {
-    dragging = false;
-  }
-
-  bar.addEventListener("mousedown", function(e) {
-    onStart(e.clientX, e.clientY);
-  }, false);
-
-  document.addEventListener("mousemove", function(e) {
-    onMove(e.clientX, e.clientY);
-  }, false);
-
-  document.addEventListener("mouseup", onEnd, false);
-
-  bar.addEventListener("touchstart", function(e) {
-    if (e.touches && e.touches.length > 0) {
-      onStart(e.touches[0].clientX, e.touches[0].clientY);
-    }
-  }, false);
-
-  document.addEventListener("touchmove", function(e) {
-    if (dragging && e.touches && e.touches.length > 0) {
-      onMove(e.touches[0].clientX, e.touches[0].clientY);
-    }
-  }, false);
-
-  document.addEventListener("touchend", onEnd, false);
-})();
-
 function showMinisteroBackupJson() {
   var box = document.getElementById("backupBox");
   box.style.display = "block";
@@ -1915,7 +1293,6 @@ function applyRestoredMinisteroJson(rawJson) {
   appState = normalizeMinisteroState(parsed);
   saveState();
   renderCalendarEvents();
-  renderReturnVisits();
   renderStudies();
   renderTimeLogs();
   renderPresentations();
@@ -1963,14 +1340,11 @@ function escapeHtml(str) {
 var todayInit = getTodayInfo();
 document.getElementById("todayLabel").innerHTML = todayInit.readable;
 document.getElementById("calDate").value = todayInit.iso;
-document.getElementById("vuDate").value = todayInit.iso;
 document.getElementById("studyDate").value = todayInit.iso;
 document.getElementById("manualDate").value = todayInit.iso;
 
 loadState();
-initPdfDb();
 renderCalendarEvents();
-renderReturnVisits();
 renderStudies();
 renderTimeLogs();
 renderPresentations();
