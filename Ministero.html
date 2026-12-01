@@ -106,6 +106,16 @@
     padding-bottom: 6px;
     border-bottom: 1px solid #dee2e6;
   }
+  .weekday-preview {
+    background-color: #ebfbee;
+    border: 1px solid #2b8a3e;
+    color: #1e6b2d;
+    font-size: 14px;
+    font-weight: bold;
+    padding: 6px 10px;
+    border-radius: 5px;
+    margin-bottom: 10px;
+  }
   .edit-inline-box {
     background-color: #f8f9fa;
     border: 1.5px solid #1864ab;
@@ -485,13 +495,15 @@
       <div class="row-2col">
         <div class="col-half">
           <label for="calDate">Data</label>
-          <input type="date" id="calDate">
+          <input type="date" id="calDate" onchange="updateCalWeekdayPreview()">
         </div>
         <div class="col-half">
           <label for="calTime">Orario</label>
           <input type="time" id="calTime" value="09:00">
         </div>
       </div>
+
+      <div class="weekday-preview" id="calWeekdayPreview">Giorno: ...</div>
 
       <label for="calWithWho">Con chi</label>
       <input type="text" id="calWithWho" placeholder="Nome compagno/a di servizio...">
@@ -747,6 +759,7 @@ var STORAGE_KEY = "ministero_bb10_main";
 var LEGACY_KEYS = ["ministero_bb10_v3", "ministero_bb10_v2", "ministero_bb10_v1"];
 
 var DAY_NAMES_SHORT = ["Dom", "Lun", "Mar", "Mer", "Gio", "Ven", "Sab"];
+var DAY_NAMES_FULL = ["Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"];
 var SERVICE_KINDS = ["Trolley", "Treffpunkt di gruppo", "Treffpunkt generale", "Territori lontani", "Zoom"];
 
 var defaultState = {
@@ -759,6 +772,8 @@ var defaultState = {
 
 var appState = null;
 var editingCalendarEventId = null;
+var editingPresentationId = null;
+var editingScriptureId = null;
 var selectedReportYm = "";
 var draftPresPhotos = [];
 
@@ -788,14 +803,13 @@ function parseIsoDate(isoStr) {
 
 function getTodayInfo() {
   var now = new Date();
-  var days = ["Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"];
   var months = ["Gen", "Feb", "Mar", "Apr", "Mag", "Giu", "Lug", "Ago", "Set", "Ott", "Nov", "Dic"];
   var dd = now.getDate();
   var mm = now.getMonth() + 1;
   return {
     iso: toIsoDate(now),
     ym: now.getFullYear() + "-" + (mm < 10 ? "0" + mm : mm),
-    readable: days[now.getDay()] + " " + dd + " " + months[now.getMonth()] + " " + now.getFullYear()
+    readable: DAY_NAMES_FULL[now.getDay()] + " " + dd + " " + months[now.getMonth()] + " " + now.getFullYear()
   };
 }
 
@@ -804,6 +818,24 @@ function formatDateIt(isoStr) {
   var p = isoStr.split("-");
   if (p.length !== 3) return isoStr;
   return p[2] + "/" + p[1] + "/" + p[0];
+}
+
+function formatDateWithWeekday(isoStr) {
+  if (!isoStr || isoStr.indexOf("-") === -1) return isoStr || "";
+  var dObj = parseIsoDate(isoStr);
+  var wName = DAY_NAMES_FULL[dObj.getDay()] || "";
+  return wName + " " + formatDateIt(isoStr);
+}
+
+function updateCalWeekdayPreview() {
+  var dtVal = document.getElementById("calDate").value;
+  var prevEl = document.getElementById("calWeekdayPreview");
+  if (!prevEl) return;
+  if (!dtVal) {
+    prevEl.innerHTML = "Giorno: ...";
+    return;
+  }
+  prevEl.innerHTML = "Giorno: " + escapeHtml(formatDateWithWeekday(dtVal));
 }
 
 function shiftYearMonth(ymStr, deltaMonths) {
@@ -1167,7 +1199,7 @@ function renderCalendarEvents() {
 
     html += '<div class="item-card' + (ev.done ? ' cal-done' : '') + '">';
     html += '  <div class="item-top">';
-    html += '    <div class="item-title">📅 ' + escapeHtml(formatDateIt(ev.date)) + ' · ⏰ ' + escapeHtml(ev.time || "--:--") + '</div>';
+    html += '    <div class="item-title">📅 ' + escapeHtml(formatDateWithWeekday(ev.date)) + ' · ⏰ ' + escapeHtml(ev.time || "--:--") + '</div>';
     html += '    <div class="item-right">' + (ev.done ? '<span class="tag-pill tag-done">SVOLTO</span>' : '') + '</div>';
     html += '  </div>';
 
@@ -1515,6 +1547,61 @@ function addPresentation() {
   renderPresentations();
 }
 
+function startEditPresentation(id) {
+  editingPresentationId = id;
+  renderPresentations();
+}
+
+function cancelEditPresentation() {
+  editingPresentationId = null;
+  renderPresentations();
+}
+
+function saveEditPresentation(id) {
+  var tInp = document.getElementById("edit_pres_title_" + id);
+  var iInp = document.getElementById("edit_pres_intro_" + id);
+  var sInp = document.getElementById("edit_pres_scr_" + id);
+  var nInp = document.getElementById("edit_pres_note_" + id);
+
+  var newTitle = trimStr(tInp ? tInp.value : "");
+  if (!newTitle) {
+    alert("Inserisci il titolo della presentazione.");
+    return;
+  }
+
+  for (var i = 0; i < appState.presentations.length; i++) {
+    if (appState.presentations[i].id === id) {
+      appState.presentations[i].title = newTitle;
+      if (iInp) appState.presentations[i].intro = trimStr(iInp.value);
+      if (sInp) appState.presentations[i].scripture = trimStr(sInp.value);
+      if (nInp) appState.presentations[i].note = trimStr(nInp.value);
+      break;
+    }
+  }
+
+  editingPresentationId = null;
+  saveState();
+  renderPresentations();
+}
+
+function renderPresentationEditBox(p) {
+  var h = '<div class="edit-inline-box">';
+  h += '  <label>Titolo presentazione</label>';
+  h += '  <input type="text" id="edit_pres_title_' + p.id + '" value="' + escapeHtml(p.title || "") + '">';
+  h += '  <label>Domanda / Introduzione</label>';
+  h += '  <textarea id="edit_pres_intro_' + p.id + '" rows="2">' + escapeHtml(p.intro || "") + '</textarea>';
+  h += '  <label>Scrittura collegata</label>';
+  h += '  <input type="text" id="edit_pres_scr_' + p.id + '" value="' + escapeHtml(p.scripture || "") + '">';
+  h += '  <label>Note presentazione</label>';
+  h += '  <textarea id="edit_pres_note_' + p.id + '" rows="2">' + escapeHtml(p.note || "") + '</textarea>';
+  h += '  <div class="btn-row">';
+  h += '    <div class="btn-cell"><button type="button" class="btn btn-primary btn-small" style="width:100%;" onclick="saveEditPresentation(' + p.id + ')">Salva modifica</button></div>';
+  h += '    <div class="btn-cell"><button type="button" class="btn btn-secondary btn-small" style="width:100%;" onclick="cancelEditPresentation()">Annulla</button></div>';
+  h += '  </div>';
+  h += '</div>';
+  return h;
+}
+
 function openFloatingPhotoViewer(presId, startIdx) {
   var foundPres = null;
   for (var i = 0; i < appState.presentations.length; i++) {
@@ -1621,6 +1708,7 @@ function initFloatingDrag() {
 
 function deletePresentation(id) {
   if (!confirm("Eliminare questa presentazione?")) return;
+  if (editingPresentationId === id) editingPresentationId = null;
   var next = [];
   for (var i = 0; i < appState.presentations.length; i++) {
     if (appState.presentations[i].id !== id) next.push(appState.presentations[i]);
@@ -1658,10 +1746,15 @@ function renderPresentations() {
       html += '</div>';
     }
 
+    if (editingPresentationId === p.id) {
+      html += renderPresentationEditBox(p);
+    }
+
     html += '  <div class="item-btns">';
     if (pPhotos.length > 0) {
       html += '    <button type="button" class="btn btn-primary btn-small" onclick="openFloatingPhotoViewer(' + p.id + ', 0)">Apri casella foto</button>';
     }
+    html += '    <button type="button" class="btn btn-secondary btn-small" onclick="startEditPresentation(' + p.id + ')">✎ Modifica</button>';
     html += '    <button type="button" class="btn btn-danger btn-small" onclick="deletePresentation(' + p.id + ')">Elimina</button>';
     html += '  </div>';
     html += '</div>';
@@ -1689,8 +1782,41 @@ function addScripture() {
   renderScriptures();
 }
 
+function startEditScripture(id) {
+  editingScriptureId = id;
+  renderScriptures();
+}
+
+function cancelEditScripture() {
+  editingScriptureId = null;
+  renderScriptures();
+}
+
+function saveEditScripture(id) {
+  var rInp = document.getElementById("edit_scr_ref_" + id);
+  var tInp = document.getElementById("edit_scr_txt_" + id);
+  var newRef = trimStr(rInp ? rInp.value : "");
+  if (!newRef) {
+    alert("Inserisci il riferimento della scrittura.");
+    return;
+  }
+
+  for (var i = 0; i < appState.scriptures.length; i++) {
+    if (appState.scriptures[i].id === id) {
+      appState.scriptures[i].ref = newRef;
+      if (tInp) appState.scriptures[i].text = trimStr(tInp.value);
+      break;
+    }
+  }
+
+  editingScriptureId = null;
+  saveState();
+  renderScriptures();
+}
+
 function deleteScripture(id) {
   if (!confirm("Eliminare questa scrittura?")) return;
+  if (editingScriptureId === id) editingScriptureId = null;
   var next = [];
   for (var i = 0; i < appState.scriptures.length; i++) {
     if (appState.scriptures[i].id !== id) next.push(appState.scriptures[i]);
@@ -1712,7 +1838,24 @@ function renderScriptures() {
     html += '<div class="item-card scripture">';
     html += '  <div class="item-top"><div class="item-title" style="color:#1864ab;">' + escapeHtml(sc.ref) + '</div></div>';
     if (sc.text) html += '  <div class="item-body">' + escapeHtml(sc.text) + '</div>';
-    html += '  <div class="item-btns"><button type="button" class="btn btn-danger btn-small" onclick="deleteScripture(' + sc.id + ')">Elimina</button></div>';
+
+    if (editingScriptureId === sc.id) {
+      html += '<div class="edit-inline-box">';
+      html += '  <label>Riferimento scrittura</label>';
+      html += '  <input type="text" id="edit_scr_ref_' + sc.id + '" value="' + escapeHtml(sc.ref || "") + '">';
+      html += '  <label>Testo o nota</label>';
+      html += '  <textarea id="edit_scr_txt_' + sc.id + '" rows="2">' + escapeHtml(sc.text || "") + '</textarea>';
+      html += '  <div class="btn-row">';
+      html += '    <div class="btn-cell"><button type="button" class="btn btn-primary btn-small" style="width:100%;" onclick="saveEditScripture(' + sc.id + ')">Salva modifica</button></div>';
+      html += '    <div class="btn-cell"><button type="button" class="btn btn-secondary btn-small" style="width:100%;" onclick="cancelEditScripture()">Annulla</button></div>';
+      html += '  </div>';
+      html += '</div>';
+    }
+
+    html += '  <div class="item-btns">';
+    html += '    <button type="button" class="btn btn-secondary btn-small" onclick="startEditScripture(' + sc.id + ')">✎ Modifica</button>';
+    html += '    <button type="button" class="btn btn-danger btn-small" onclick="deleteScripture(' + sc.id + ')">Elimina</button>';
+    html += '  </div>';
     html += '</div>';
   }
   listEl.innerHTML = html;
@@ -1817,6 +1960,7 @@ selectedReportYm = todayInit.ym;
 
 loadState();
 initFloatingDrag();
+updateCalWeekdayPreview();
 renderCalendarEvents();
 renderStudies();
 renderTimeLogs();
