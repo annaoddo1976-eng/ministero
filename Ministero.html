@@ -1280,7 +1280,7 @@ function renderStudies() {
     html += '    <div class="item-right">📅 ' + escapeHtml(formatDateIt(s.date)) + ' · ⏰ ' + escapeHtml(s.time || "--:--") + '</div>';
     html += '  </div>';
     if (s.topic) html += '  <div class="item-sub">📖 ' + escapeHtml(s.topic) + '</div>';
-    if (s.scripture) html += '  <div class="item-sub" style="color:#9c6b12;">✝ ' + escapeHtml(s.scripture) + '</div>';
+    if (s.scripture) html += '  <div class="item-sub" style="color:#9c6b12;">📖 ' + escapeHtml(s.scripture) + '</div>';
     if (s.notes) html += '  <div class="item-body">' + escapeHtml(s.notes) + '</div>';
     if (s.lastDoneDate) html += '  <div style="font-size:12px; color:#1e6b2d; font-weight:bold; margin-bottom:6px;">✓ Ultimo studio: ' + escapeHtml(formatDateIt(s.lastDoneDate)) + '</div>';
     html += '  <div class="item-btns">';
@@ -1436,7 +1436,6 @@ function renderTimeLogs() {
   listEl.innerHTML = html;
 }
 
-/* --- IMMAGINI MULTIPLE VOLANTINO + CASELLA FLOTTANTE --- */
 function renderDraftPhotosPreview() {
   var box = document.getElementById("newPresPhotosPreview");
   if (!box) return;
@@ -1647,7 +1646,7 @@ function renderPresentations() {
     html += '  <div class="item-top">';
     html += '    <div class="item-title">' + escapeHtml(p.title) + '</div>';
     html += '  </div>';
-    if (p.scripture) html += '  <div class="item-sub" style="color:#9c6b12;">✝ ' + escapeHtml(p.scripture) + '</div>';
+    if (p.scripture) html += '  <div class="item-sub" style="color:#9c6b12;">📖 ' + escapeHtml(p.scripture) + '</div>';
     if (p.intro) html += '  <div class="item-body">' + escapeHtml(p.intro) + '</div>';
     if (p.note) html += '  <div class="item-body" style="color:#343a40; font-size:14px;">Note: ' + escapeHtml(p.note) + '</div>';
 
