@@ -505,7 +505,6 @@
 
 <div class="container">
 
-  <!-- SCHEDA 1: CALENDARIO SERVIZIO -->
   <div id="tab-calendario" class="tab-panel active">
     <div class="card">
       <div class="card-title">Nuovo appuntamento di servizio</div>
@@ -569,7 +568,6 @@
     </div>
   </div>
 
-  <!-- SCHEDA 2: STUDI BIBLICI -->
   <div id="tab-studi" class="tab-panel">
     <div class="card">
       <div class="card-title">Nuovo studio biblico</div>
@@ -606,7 +604,6 @@
     </div>
   </div>
 
-  <!-- SCHEDA 3: SEGNATEMPO + INSERIMENTO MANUALE + RIEPILOGO RAPPORTO -->
   <div id="tab-tempo" class="tab-panel">
     <div class="card">
       <div class="card-title">Segnatempo</div>
@@ -684,7 +681,6 @@
     </div>
   </div>
 
-  <!-- SCHEDA 4: PRESENTAZIONI (SOLO PRESENTAZIONI + SCRITTURA COLLEGATA + NOTE + FOTO) -->
   <div id="tab-presentazioni" class="tab-panel">
     <div class="card">
       <div class="card-title">Nuova presentazione</div>
@@ -714,7 +710,6 @@
     </div>
   </div>
 
-  <!-- SCHEDA 5: STUDIO (PREPARAZIONE PER LO STUDIO + LETTURA BIBLICA GIORNALIERA) -->
   <div id="tab-studio" class="tab-panel">
     <div class="card">
       <div class="card-title">Preparazione per lo studio</div>
@@ -777,7 +772,6 @@
     </div>
   </div>
 
-  <!-- SCHEDA 6: BACKUP & RIPRISTINO -->
   <div id="tab-backup" class="tab-panel">
     <div class="card">
       <div class="card-title">Backup &amp; Ripristino Dati Ministero/Studio</div>
@@ -801,7 +795,6 @@
 
 </div>
 
-<!-- CASELLA FLOTTANTE SPOSTABILE E RIDIMENSIONABILE PER FOTO VOLANTINO -->
 <div id="floatingPhotoViewer" class="floating-viewer">
   <div class="floating-header" id="floatingViewerDragBar">
     <div class="floating-title" id="floatingPhotoTitle">Volantino</div>
@@ -1557,7 +1550,6 @@ function renderTimeLogs() {
   listEl.innerHTML = html;
 }
 
-/* --- PREPARAZIONE PER LO STUDIO --- */
 function sortStudyPreps() {
   appState.studyPreps.sort(function(a, b) {
     var da = a.meetingDate || "";
@@ -1739,7 +1731,6 @@ function renderStudyPreps() {
   listEl.innerHTML = html;
 }
 
-/* --- LETTURA BIBLICA GIORNALIERA --- */
 function addBibleReading() {
   var bookInp = document.getElementById("readBook");
   var chapInp = document.getElementById("readChapters");
@@ -1890,7 +1881,6 @@ function renderBibleReadings() {
   listEl.innerHTML = html;
 }
 
-/* --- PRESENTAZIONI --- */
 function renderDraftPhotosPreview() {
   var box = document.getElementById("newPresPhotosPreview");
   if (!box) return;
