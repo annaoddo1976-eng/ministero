@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Ministero</title>
+<title>Ministero/Studio</title>
 <style>
   * {
     box-sizing: border-box;
@@ -36,7 +36,7 @@
     vertical-align: middle;
   }
   .app-title {
-    font-size: 21px;
+    font-size: 20px;
     font-weight: bold;
     color: #000000;
     margin: 0;
@@ -66,8 +66,8 @@
   .nav-btn {
     display: table-cell;
     text-align: center;
-    padding: 12px 2px;
-    font-size: 11px;
+    padding: 12px 1px;
+    font-size: 10px;
     font-weight: bold;
     color: #212529;
     border-bottom: 3px solid transparent;
@@ -285,14 +285,18 @@
     padding: 10px;
     margin-bottom: 10px;
   }
-  .item-card.scripture {
-    border-left-color: #1971c2;
-  }
   .item-card.presentation {
     border-left-color: #d97706;
   }
   .item-card.reading {
     border-left-color: #1e6b2d;
+  }
+  .item-card.prep-todo {
+    border-left-color: #d97706;
+  }
+  .item-card.prep-done {
+    border-left-color: #2b8a3e;
+    background-color: #f8f9fa;
   }
   .item-card.cal-done {
     background-color: #f8f9fa;
@@ -358,6 +362,16 @@
     background-color: #e9ecef;
     color: #000000;
     border: 1px solid #6c757d;
+  }
+  .tag-prep-pending {
+    background-color: #fff3bf;
+    color: #9c6b12;
+    border: 1px solid #d97706;
+  }
+  .tag-prep-ready {
+    background-color: #ebfbee;
+    color: #1e6b2d;
+    border: 1px solid #2b8a3e;
   }
   .photo-thumbs-row {
     margin-top: 8px;
@@ -472,7 +486,7 @@
 
 <div class="header">
   <div class="header-left">
-    <div class="app-title">Ministero</div>
+    <div class="app-title">Ministero/Studio</div>
     <div class="date-badge" id="todayLabel">Caricamento data...</div>
   </div>
   <div class="header-right">
@@ -484,7 +498,8 @@
   <div class="nav-btn active" onclick="switchTab('calendario', this)">Calendario</div>
   <div class="nav-btn" onclick="switchTab('studi', this)">Studi</div>
   <div class="nav-btn" onclick="switchTab('tempo', this)">Tempo</div>
-  <div class="nav-btn" onclick="switchTab('scritture', this)">Scritture</div>
+  <div class="nav-btn" onclick="switchTab('presentazioni', this)">Presentazioni</div>
+  <div class="nav-btn" onclick="switchTab('studio', this)">Studio</div>
   <div class="nav-btn" onclick="switchTab('backup', this)">Backup</div>
 </div>
 
@@ -669,16 +684,78 @@
     </div>
   </div>
 
-  <!-- SCHEDA 4: SCRITTURE, LETTURA BIBLICA GIORNALIERA & PRESENTAZIONI -->
-  <div id="tab-scritture" class="tab-panel">
+  <!-- SCHEDA 4: PRESENTAZIONI (SOLO PRESENTAZIONI + SCRITTURA COLLEGATA + NOTE + FOTO) -->
+  <div id="tab-presentazioni" class="tab-panel">
+    <div class="card">
+      <div class="card-title">Nuova presentazione</div>
+
+      <label for="presTitle">Titolo presentazione</label>
+      <input type="text" id="presTitle" placeholder="Es. Tema / Introduzione...">
+
+      <label for="presIntro">Domanda / Introduzione</label>
+      <textarea id="presIntro" rows="2" placeholder="Come inizi la conversazione..."></textarea>
+
+      <label for="presScripture">Scrittura collegata</label>
+      <input type="text" id="presScripture" placeholder="Es. Rivelazione 21:4">
+
+      <label for="presNote">Note presentazione</label>
+      <textarea id="presNote" rows="2" placeholder="Punti chiave, collegamenti o appunti..."></textarea>
+
+      <label for="presPhotosInput">Foto volantino (fronte, retro, altre immagini)</label>
+      <input type="file" id="presPhotosInput" accept="image/*" multiple="multiple" style="width:100%; color:#000000; margin-bottom:10px;" onchange="handleNewPresPhotos(this)">
+      <div id="newPresPhotosPreview" class="photo-thumbs-row"></div>
+
+      <button type="button" class="btn btn-primary" onclick="addPresentation()">+ Salva presentazione</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Presentazioni pronte</div>
+      <div id="presentationsList"></div>
+    </div>
+  </div>
+
+  <!-- SCHEDA 5: STUDIO (PREPARAZIONE PER LO STUDIO + LETTURA BIBLICA GIORNALIERA) -->
+  <div id="tab-studio" class="tab-panel">
+    <div class="card">
+      <div class="card-title">Preparazione per lo studio</div>
+
+      <label for="prepCategory">Tipo di studio</label>
+      <select id="prepCategory">
+        <option value="Studio di libro">Studio di libro</option>
+        <option value="Guida per il ministero">Guida per il ministero</option>
+        <option value="Torre di Guardia">Torre di Guardia</option>
+        <option value="Studio personale">Studio personale</option>
+      </select>
+
+      <label for="prepDate">Data dell'adunanza</label>
+      <input type="date" id="prepDate" onchange="updatePrepWeekdayPreview()">
+      <div class="weekday-preview" id="prepWeekdayPreview">Giorno: ...</div>
+
+      <label for="prepTitle">Titolo di quello che stai studiando</label>
+      <input type="text" id="prepTitle" placeholder="Es. Articolo / Capitolo / Parte...">
+
+      <label for="prepStatus">Stato preparazione</label>
+      <select id="prepStatus">
+        <option value="in_preparazione">In preparazione</option>
+        <option value="preparato">Preparato / Fatto</option>
+      </select>
+
+      <label for="prepNote">Note (opzionale)</label>
+      <textarea id="prepNote" rows="2" placeholder="Punti da commentare o appunti..."></textarea>
+
+      <button type="button" class="btn btn-primary" onclick="addStudyPrep()">+ Salva studio</button>
+
+      <div id="studyPrepList" style="margin-top:12px;"></div>
+    </div>
+
     <div class="card">
       <div class="card-title">Lettura biblica giornaliera</div>
 
       <label for="readBook">Titolo del libro</label>
       <input type="text" id="readBook" placeholder="Es. Genesi / Salmi / Matteo / Atti...">
 
-      <label for="readChapters">Capitoli letti</label>
-      <input type="text" id="readChapters" placeholder="Es. Cap. 1-3 oppure Cap. 12">
+      <label for="readChapters">Capitoli / Versetti letti</label>
+      <input type="text" id="readChapters" placeholder="Es. Cap. 1-3 / Versetti 1-25">
 
       <div class="row-2col">
         <div class="col-half">
@@ -698,53 +775,12 @@
 
       <div id="bibleReadingsList" style="margin-top:12px;"></div>
     </div>
-
-    <div class="card">
-      <div class="card-title">Nuova presentazione</div>
-
-      <label for="presTitle">Titolo presentazione</label>
-      <input type="text" id="presTitle" placeholder="Es. Tema / Introduzione...">
-
-      <label for="presIntro">Domanda / Introduzione</label>
-      <textarea id="presIntro" rows="2" placeholder="Come inizi la conversazione..."></textarea>
-
-      <label for="presScripture">Scrittura collegata</label>
-      <input type="text" id="presScripture" placeholder="Es. Rivelazione 21:4">
-
-      <label for="presNote">Note presentazione</label>
-      <textarea id="presNote" rows="2" placeholder="Punti chiave o appunti..."></textarea>
-
-      <label for="presPhotosInput">Foto volantino (fronte, retro, altre immagini)</label>
-      <input type="file" id="presPhotosInput" accept="image/*" multiple="multiple" style="width:100%; color:#000000; margin-bottom:10px;" onchange="handleNewPresPhotos(this)">
-      <div id="newPresPhotosPreview" class="photo-thumbs-row"></div>
-
-      <button type="button" class="btn btn-primary" onclick="addPresentation()">+ Salva presentazione</button>
-    </div>
-
-    <div class="card">
-      <div class="card-title">Presentazioni pronte</div>
-      <div id="presentationsList"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">Nuova scrittura</div>
-
-      <label for="scrRef">Riferimento scrittura</label>
-      <input type="text" id="scrRef" placeholder="Es. Matteo 24:14 / Isaia 48:17">
-
-      <label for="scrText">Testo o punto chiave</label>
-      <textarea id="scrText" rows="2" placeholder="Scrivi il testo o come usarlo..."></textarea>
-
-      <button type="button" class="btn btn-secondary" onclick="addScripture()">+ Salva scrittura</button>
-
-      <div id="scripturesList" style="margin-top:12px;"></div>
-    </div>
   </div>
 
-  <!-- SCHEDA 5: BACKUP & RIPRISTINO -->
+  <!-- SCHEDA 6: BACKUP & RIPRISTINO -->
   <div id="tab-backup" class="tab-panel">
     <div class="card">
-      <div class="card-title">Backup &amp; Ripristino Dati Ministero</div>
+      <div class="card-title">Backup &amp; Ripristino Dati Ministero/Studio</div>
 
       <button type="button" class="btn btn-primary" onclick="downloadMinisteroBackupFile()">Scarica file backup (.json)</button>
       <button type="button" class="btn btn-secondary" onclick="showMinisteroBackupJson()">Mostra / Copia codice backup</button>
@@ -793,11 +829,13 @@ var LEGACY_KEYS = ["ministero_bb10_v3", "ministero_bb10_v2", "ministero_bb10_v1"
 var DAY_NAMES_SHORT = ["Dom", "Lun", "Mar", "Mer", "Gio", "Ven", "Sab"];
 var DAY_NAMES_FULL = ["Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"];
 var SERVICE_KINDS = ["Trolley", "Treffpunkt di gruppo", "Treffpunkt generale", "Territori lontani", "Zoom", "Pulizia nella Sala del Regno"];
+var PREP_CATEGORIES = ["Studio di libro", "Guida per il ministero", "Torre di Guardia", "Studio personale"];
 
 var defaultState = {
   calendarEvents: [],
   studies: [],
   timeLogs: [],
+  studyPreps: [],
   bibleReadings: [],
   presentations: [],
   scriptures: []
@@ -805,9 +843,9 @@ var defaultState = {
 
 var appState = null;
 var editingCalendarEventId = null;
+var editingPrepId = null;
 var editingReadingId = null;
 var editingPresentationId = null;
-var editingScriptureId = null;
 var selectedReportYm = "";
 var draftPresPhotos = [];
 
@@ -864,6 +902,17 @@ function formatDateWithWeekday(isoStr) {
 function updateCalWeekdayPreview() {
   var dtVal = document.getElementById("calDate").value;
   var prevEl = document.getElementById("calWeekdayPreview");
+  if (!prevEl) return;
+  if (!dtVal) {
+    prevEl.innerHTML = "Giorno: ...";
+    return;
+  }
+  prevEl.innerHTML = "Giorno: " + escapeHtml(formatDateWithWeekday(dtVal));
+}
+
+function updatePrepWeekdayPreview() {
+  var dtVal = document.getElementById("prepDate").value;
+  var prevEl = document.getElementById("prepWeekdayPreview");
   if (!prevEl) return;
   if (!dtVal) {
     prevEl.innerHTML = "Giorno: ...";
@@ -968,6 +1017,7 @@ function normalizeMinisteroState(parsed) {
   if (parsed.calendarEvents && parsed.calendarEvents.length) base.calendarEvents = parsed.calendarEvents;
   if (parsed.studies && parsed.studies.length) base.studies = parsed.studies;
   if (parsed.timeLogs && parsed.timeLogs.length) base.timeLogs = parsed.timeLogs;
+  if (parsed.studyPreps && parsed.studyPreps.length) base.studyPreps = parsed.studyPreps;
   if (parsed.bibleReadings && parsed.bibleReadings.length) base.bibleReadings = parsed.bibleReadings;
   if (parsed.presentations && parsed.presentations.length) base.presentations = parsed.presentations;
   if (parsed.scriptures && parsed.scriptures.length) base.scriptures = parsed.scriptures;
@@ -1006,10 +1056,14 @@ function switchTab(tabName, btnEl) {
   for (var i = 0; i < panels.length; i++) panels[i].className = "tab-panel";
   var btns = document.getElementsByClassName("nav-btn");
   for (var j = 0; j < btns.length; j++) btns[j].className = "nav-btn";
-  document.getElementById("tab-" + tabName).className = "tab-panel active";
+  var targetPanel = document.getElementById("tab-" + tabName);
+  if (targetPanel) targetPanel.className = "tab-panel active";
   if (btnEl) btnEl.className = "nav-btn active";
   if (tabName === "tempo") {
     renderTimeLogs();
+  } else if (tabName === "studio") {
+    renderStudyPreps();
+    renderBibleReadings();
   }
 }
 
@@ -1503,6 +1557,188 @@ function renderTimeLogs() {
   listEl.innerHTML = html;
 }
 
+/* --- PREPARAZIONE PER LO STUDIO --- */
+function sortStudyPreps() {
+  appState.studyPreps.sort(function(a, b) {
+    var da = a.meetingDate || "";
+    var db = b.meetingDate || "";
+    if (da && db) {
+      if (da < db) return -1;
+      if (da > db) return 1;
+    } else if (da && !db) {
+      return -1;
+    } else if (!da && db) {
+      return 1;
+    }
+    return b.id - a.id;
+  });
+}
+
+function addStudyPrep() {
+  var catSel = document.getElementById("prepCategory");
+  var dateInp = document.getElementById("prepDate");
+  var titleInp = document.getElementById("prepTitle");
+  var statusSel = document.getElementById("prepStatus");
+  var noteInp = document.getElementById("prepNote");
+
+  var title = trimStr(titleInp.value);
+  if (!title) {
+    alert("Inserisci il titolo di quello che stai studiando.");
+    titleInp.focus();
+    return;
+  }
+
+  var info = getTodayInfo();
+  appState.studyPreps.unshift({
+    id: new Date().getTime() + Math.floor(Math.random() * 100),
+    category: (catSel && catSel.value) ? catSel.value : "Studio di libro",
+    meetingDate: (dateInp && dateInp.value) ? dateInp.value : info.iso,
+    title: title,
+    status: (statusSel && statusSel.value) ? statusSel.value : "in_preparazione",
+    note: trimStr(noteInp.value)
+  });
+
+  sortStudyPreps();
+  titleInp.value = "";
+  noteInp.value = "";
+  saveState();
+  renderStudyPreps();
+}
+
+function toggleStudyPrepStatus(id) {
+  for (var i = 0; i < appState.studyPreps.length; i++) {
+    if (appState.studyPreps[i].id === id) {
+      appState.studyPreps[i].status = (appState.studyPreps[i].status === "preparato") ? "in_preparazione" : "preparato";
+      break;
+    }
+  }
+  saveState();
+  renderStudyPreps();
+}
+
+function startEditPrep(id) {
+  editingPrepId = id;
+  renderStudyPreps();
+}
+
+function cancelEditPrep() {
+  editingPrepId = null;
+  renderStudyPreps();
+}
+
+function saveEditPrep(id) {
+  var cSel = document.getElementById("edit_prep_cat_" + id);
+  var dInp = document.getElementById("edit_prep_date_" + id);
+  var tInp = document.getElementById("edit_prep_title_" + id);
+  var sSel = document.getElementById("edit_prep_status_" + id);
+  var nInp = document.getElementById("edit_prep_note_" + id);
+
+  var newTitle = trimStr(tInp ? tInp.value : "");
+  if (!newTitle) {
+    alert("Inserisci il titolo.");
+    return;
+  }
+
+  for (var i = 0; i < appState.studyPreps.length; i++) {
+    if (appState.studyPreps[i].id === id) {
+      if (cSel) appState.studyPreps[i].category = cSel.value;
+      if (dInp) appState.studyPreps[i].meetingDate = dInp.value || "";
+      appState.studyPreps[i].title = newTitle;
+      if (sSel) appState.studyPreps[i].status = sSel.value;
+      if (nInp) appState.studyPreps[i].note = trimStr(nInp.value);
+      break;
+    }
+  }
+
+  editingPrepId = null;
+  sortStudyPreps();
+  saveState();
+  renderStudyPreps();
+}
+
+function deleteStudyPrep(id) {
+  if (!confirm("Eliminare questa voce di studio?")) return;
+  if (editingPrepId === id) editingPrepId = null;
+  var next = [];
+  for (var i = 0; i < appState.studyPreps.length; i++) {
+    if (appState.studyPreps[i].id !== id) next.push(appState.studyPreps[i]);
+  }
+  appState.studyPreps = next;
+  saveState();
+  renderStudyPreps();
+}
+
+function renderStudyPreps() {
+  var listEl = document.getElementById("studyPrepList");
+  if (!listEl) return;
+  sortStudyPreps();
+
+  if (!appState.studyPreps || appState.studyPreps.length === 0) {
+    listEl.innerHTML = '<div style="color:#495057; font-size:14px;">Nessuna preparazione inserita.</div>';
+    return;
+  }
+
+  var html = "";
+  for (var i = 0; i < appState.studyPreps.length; i++) {
+    var sp = appState.studyPreps[i];
+    var isReady = (sp.status === "preparato");
+
+    html += '<div class="item-card ' + (isReady ? 'prep-done' : 'prep-todo') + '">';
+    html += '  <div class="item-top">';
+    html += '    <div class="item-title">' + escapeHtml(sp.title) + '</div>';
+    if (sp.meetingDate) {
+      html += '    <div class="item-right">📅 ' + escapeHtml(formatDateWithWeekday(sp.meetingDate)) + '</div>';
+    }
+    html += '  </div>';
+    html += '  <div>';
+    html += '    <span class="tag-pill tag-repeat">' + escapeHtml(sp.category) + '</span>';
+    if (isReady) {
+      html += '    <span class="tag-pill tag-prep-ready">✓ PREPARATO / FATTO</span>';
+    } else {
+      html += '    <span class="tag-pill tag-prep-pending">⏳ IN PREPARAZIONE</span>';
+    }
+    html += '  </div>';
+    if (sp.note) {
+      html += '  <div class="item-body">' + escapeHtml(sp.note) + '</div>';
+    }
+
+    if (editingPrepId === sp.id) {
+      var catOpts = "";
+      for (var c = 0; c < PREP_CATEGORIES.length; c++) {
+        var cname = PREP_CATEGORIES[c];
+        catOpts += '<option value="' + escapeHtml(cname) + '"' + (sp.category === cname ? ' selected="selected"' : '') + '>' + escapeHtml(cname) + '</option>';
+      }
+      html += '<div class="edit-inline-box">';
+      html += '  <label>Tipo di studio</label>';
+      html += '  <select id="edit_prep_cat_' + sp.id + '">' + catOpts + '</select>';
+      html += '  <label>Data dell\'adunanza</label>';
+      html += '  <input type="date" id="edit_prep_date_' + sp.id + '" value="' + escapeHtml(sp.meetingDate || "") + '">';
+      html += '  <label>Titolo</label>';
+      html += '  <input type="text" id="edit_prep_title_' + sp.id + '" value="' + escapeHtml(sp.title || "") + '">';
+      html += '  <label>Stato preparazione</label>';
+      html += '  <select id="edit_prep_status_' + sp.id + '">';
+      html += '    <option value="in_preparazione"' + (!isReady ? ' selected="selected"' : '') + '>In preparazione</option>';
+      html += '    <option value="preparato"' + (isReady ? ' selected="selected"' : '') + '>Preparato / Fatto</option>';
+      html += '  </select>';
+      html += '  <label>Note</label>';
+      html += '  <textarea id="edit_prep_note_' + sp.id + '" rows="2">' + escapeHtml(sp.note || "") + '</textarea>';
+      html += '  <div class="btn-row">';
+      html += '    <div class="btn-cell"><button type="button" class="btn btn-primary btn-small" style="width:100%;" onclick="saveEditPrep(' + sp.id + ')">Salva modifica</button></div>';
+      html += '    <div class="btn-cell"><button type="button" class="btn btn-secondary btn-small" style="width:100%;" onclick="cancelEditPrep()">Annulla</button></div>';
+      html += '  </div>';
+      html += '</div>';
+    }
+
+    html += '  <div class="item-btns">';
+    html += '    <button type="button" class="btn btn-primary btn-small" onclick="toggleStudyPrepStatus(' + sp.id + ')">' + (isReady ? 'Segna in preparazione' : '✓ Segna preparato') + '</button>';
+    html += '    <button type="button" class="btn btn-secondary btn-small" onclick="startEditPrep(' + sp.id + ')">✎ Modifica</button>';
+    html += '    <button type="button" class="btn btn-danger btn-small" onclick="deleteStudyPrep(' + sp.id + ')">Elimina</button>';
+    html += '  </div>';
+    html += '</div>';
+  }
+  listEl.innerHTML = html;
+}
+
 /* --- LETTURA BIBLICA GIORNALIERA --- */
 function addBibleReading() {
   var bookInp = document.getElementById("readBook");
@@ -1519,7 +1755,7 @@ function addBibleReading() {
     return;
   }
   if (!chapters) {
-    alert("Inserisci i capitoli letti.");
+    alert("Inserisci i capitoli o versetti letti.");
     chapInp.focus();
     return;
   }
@@ -1561,7 +1797,7 @@ function saveEditReading(id) {
   var newBook = trimStr(bInp ? bInp.value : "");
   var newChap = trimStr(cInp ? cInp.value : "");
   if (!newBook || !newChap) {
-    alert("Inserisci titolo del libro e capitoli letti.");
+    alert("Inserisci titolo del libro e capitoli o versetti letti.");
     return;
   }
 
@@ -1630,7 +1866,7 @@ function renderBibleReadings() {
       html += '<div class="edit-inline-box">';
       html += '  <label>Titolo del libro</label>';
       html += '  <input type="text" id="edit_read_book_' + r.id + '" value="' + escapeHtml(r.book || "") + '">';
-      html += '  <label>Capitoli letti</label>';
+      html += '  <label>Capitoli / Versetti letti</label>';
       html += '  <input type="text" id="edit_read_chap_' + r.id + '" value="' + escapeHtml(r.chapters || "") + '">';
       html += '  <div class="row-2col">';
       html += '    <div class="col-half"><label>Data inizio</label><input type="date" id="edit_read_start_' + r.id + '" value="' + escapeHtml(r.startDate || "") + '"></div>';
@@ -1654,6 +1890,7 @@ function renderBibleReadings() {
   listEl.innerHTML = html;
 }
 
+/* --- PRESENTAZIONI --- */
 function renderDraftPhotosPreview() {
   var box = document.getElementById("newPresPhotosPreview");
   if (!box) return;
@@ -1948,105 +2185,6 @@ function renderPresentations() {
   listEl.innerHTML = html;
 }
 
-function addScripture() {
-  var refInp = document.getElementById("scrRef");
-  var txtInp = document.getElementById("scrText");
-  var ref = trimStr(refInp.value);
-  if (!ref) {
-    alert("Inserisci il riferimento della scrittura.");
-    refInp.focus();
-    return;
-  }
-  appState.scriptures.unshift({
-    id: new Date().getTime() + Math.floor(Math.random() * 100),
-    ref: ref,
-    text: trimStr(txtInp.value)
-  });
-  refInp.value = "";
-  txtInp.value = "";
-  saveState();
-  renderScriptures();
-}
-
-function startEditScripture(id) {
-  editingScriptureId = id;
-  renderScriptures();
-}
-
-function cancelEditScripture() {
-  editingScriptureId = null;
-  renderScriptures();
-}
-
-function saveEditScripture(id) {
-  var rInp = document.getElementById("edit_scr_ref_" + id);
-  var tInp = document.getElementById("edit_scr_txt_" + id);
-  var newRef = trimStr(rInp ? rInp.value : "");
-  if (!newRef) {
-    alert("Inserisci il riferimento della scrittura.");
-    return;
-  }
-
-  for (var i = 0; i < appState.scriptures.length; i++) {
-    if (appState.scriptures[i].id === id) {
-      appState.scriptures[i].ref = newRef;
-      if (tInp) appState.scriptures[i].text = trimStr(tInp.value);
-      break;
-    }
-  }
-
-  editingScriptureId = null;
-  saveState();
-  renderScriptures();
-}
-
-function deleteScripture(id) {
-  if (!confirm("Eliminare questa scrittura?")) return;
-  if (editingScriptureId === id) editingScriptureId = null;
-  var next = [];
-  for (var i = 0; i < appState.scriptures.length; i++) {
-    if (appState.scriptures[i].id !== id) next.push(appState.scriptures[i]);
-  }
-  appState.scriptures = next;
-  saveState();
-  renderScriptures();
-}
-
-function renderScriptures() {
-  var listEl = document.getElementById("scripturesList");
-  if (appState.scriptures.length === 0) {
-    listEl.innerHTML = '<div style="color:#495057; font-size:14px;">Nessuna scrittura salvata.</div>';
-    return;
-  }
-  var html = "";
-  for (var i = 0; i < appState.scriptures.length; i++) {
-    var sc = appState.scriptures[i];
-    html += '<div class="item-card scripture">';
-    html += '  <div class="item-top"><div class="item-title" style="color:#1864ab;">' + escapeHtml(sc.ref) + '</div></div>';
-    if (sc.text) html += '  <div class="item-body">' + escapeHtml(sc.text) + '</div>';
-
-    if (editingScriptureId === sc.id) {
-      html += '<div class="edit-inline-box">';
-      html += '  <label>Riferimento scrittura</label>';
-      html += '  <input type="text" id="edit_scr_ref_' + sc.id + '" value="' + escapeHtml(sc.ref || "") + '">';
-      html += '  <label>Testo o nota</label>';
-      html += '  <textarea id="edit_scr_txt_' + sc.id + '" rows="2">' + escapeHtml(sc.text || "") + '</textarea>';
-      html += '  <div class="btn-row">';
-      html += '    <div class="btn-cell"><button type="button" class="btn btn-primary btn-small" style="width:100%;" onclick="saveEditScripture(' + sc.id + ')">Salva modifica</button></div>';
-      html += '    <div class="btn-cell"><button type="button" class="btn btn-secondary btn-small" style="width:100%;" onclick="cancelEditScripture()">Annulla</button></div>';
-      html += '  </div>';
-      html += '</div>';
-    }
-
-    html += '  <div class="item-btns">';
-    html += '    <button type="button" class="btn btn-secondary btn-small" onclick="startEditScripture(' + sc.id + ')">✎ Modifica</button>';
-    html += '    <button type="button" class="btn btn-danger btn-small" onclick="deleteScripture(' + sc.id + ')">Elimina</button>';
-    html += '  </div>';
-    html += '</div>';
-  }
-  listEl.innerHTML = html;
-}
-
 function showMinisteroBackupJson() {
   var box = document.getElementById("backupBox");
   box.style.display = "block";
@@ -2061,7 +2199,7 @@ function downloadMinisteroBackupFile() {
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url;
-    a.download = "ministero-backup-" + info.iso + ".json";
+    a.download = "ministero-studio-backup-" + info.iso + ".json";
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -2095,12 +2233,12 @@ function applyRestoredMinisteroJson(rawJson) {
   renderCalendarEvents();
   renderStudies();
   renderTimeLogs();
+  renderStudyPreps();
   renderBibleReadings();
   renderPresentations();
-  renderScriptures();
 
   var fb = document.getElementById("ministeroBackupFeedback");
-  fb.innerHTML = "✓ Dati del ministero ripristinati correttamente!";
+  fb.innerHTML = "✓ Dati di Ministero/Studio ripristinati correttamente!";
   setTimeout(function() { fb.innerHTML = ""; }, 4000);
 }
 
@@ -2143,18 +2281,20 @@ document.getElementById("todayLabel").innerHTML = todayInit.readable;
 document.getElementById("calDate").value = todayInit.iso;
 document.getElementById("studyDate").value = todayInit.iso;
 document.getElementById("manualDate").value = todayInit.iso;
+document.getElementById("prepDate").value = todayInit.iso;
 document.getElementById("readStartDate").value = todayInit.iso;
 selectedReportYm = todayInit.ym;
 
 loadState();
 initFloatingDrag();
 updateCalWeekdayPreview();
+updatePrepWeekdayPreview();
 renderCalendarEvents();
 renderStudies();
 renderTimeLogs();
+renderStudyPreps();
 renderBibleReadings();
 renderPresentations();
-renderScriptures();
 </script>
 
 </body>
