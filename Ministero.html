@@ -507,7 +507,7 @@
 
   <div id="tab-calendario" class="tab-panel active">
     <div class="card">
-      <div class="card-title">Nuovo appuntamento di servizio</div>
+      <div class="card-title">Nuovo appuntamento</div>
 
       <div class="row-2col">
         <div class="col-half">
@@ -523,16 +523,16 @@
       <div class="weekday-preview" id="calWeekdayPreview">Giorno: ...</div>
 
       <label for="calWithWho">Con chi</label>
-      <input type="text" id="calWithWho" placeholder="Nome compagno/a di servizio...">
+      <input type="text" id="calWithWho" placeholder="Nome compagno/a...">
 
-      <label for="calServiceKind">Genere di servizio</label>
+      <label for="calServiceKind">Genere</label>
       <select id="calServiceKind">
         <option value="Trolley">Trolley</option>
         <option value="Treffpunkt di gruppo">Treffpunkt di gruppo</option>
         <option value="Treffpunkt generale">Treffpunkt generale</option>
         <option value="Territori lontani">Territori lontani</option>
         <option value="Zoom">Zoom</option>
-        <option value="Pulizia nella Sala del Regno">Pulizia nella Sala del Regno</option>
+        <option value="Pulizia sala del regno">Pulizia sala del regno</option>
       </select>
 
       <label for="calRepeat">Ripeti appuntamento</label>
@@ -563,7 +563,7 @@
     </div>
 
     <div class="card">
-      <div class="card-title">Appuntamenti di servizio in calendario</div>
+      <div class="card-title">Appuntamenti in calendario</div>
       <div id="calendarList"></div>
     </div>
   </div>
@@ -821,7 +821,7 @@ var LEGACY_KEYS = ["ministero_bb10_v3", "ministero_bb10_v2", "ministero_bb10_v1"
 
 var DAY_NAMES_SHORT = ["Dom", "Lun", "Mar", "Mer", "Gio", "Ven", "Sab"];
 var DAY_NAMES_FULL = ["Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"];
-var SERVICE_KINDS = ["Trolley", "Treffpunkt di gruppo", "Treffpunkt generale", "Territori lontani", "Zoom", "Pulizia nella Sala del Regno"];
+var SERVICE_KINDS = ["Trolley", "Treffpunkt di gruppo", "Treffpunkt generale", "Territori lontani", "Zoom", "Pulizia sala del regno"];
 var PREP_CATEGORIES = ["Studio di libro", "Guida per il ministero", "Torre di Guardia", "Studio personale"];
 
 var defaultState = {
@@ -1249,7 +1249,7 @@ function renderCalendarEditBox(ev) {
   h += '  </div>';
   h += '  <label>Con chi</label>';
   h += '  <input type="text" id="edit_cal_who_' + ev.id + '" value="' + escapeHtml(ev.withWho || "") + '">';
-  h += '  <label>Genere di servizio</label>';
+  h += '  <label>Genere</label>';
   h += '  <select id="edit_cal_kind_' + ev.id + '">' + kindOpts + '</select>';
   h += '  <label>Ripeti appuntamento</label>';
   h += '  <select id="edit_cal_rep_' + ev.id + '">' + repOpts + '</select>';
@@ -1268,7 +1268,7 @@ function renderCalendarEvents() {
   sortCalendarEvents();
 
   if (appState.calendarEvents.length === 0) {
-    listEl.innerHTML = '<div style="color:#495057; font-size:15px;">Nessun appuntamento di servizio in calendario.</div>';
+    listEl.innerHTML = '<div style="color:#495057; font-size:15px;">Nessun appuntamento in calendario.</div>';
     return;
   }
 
